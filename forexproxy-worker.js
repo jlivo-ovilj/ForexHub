@@ -41,7 +41,8 @@
        Cache API which is per-colo) and backs off when Forex Factory rate-limits.
    Bindings required: ANTHROPIC_API_KEY (secret), FH_APP_KEY (secret), FH_KV (KV).  */
 
-const WORKER_VERSION = "12.6";   // 18 Nov 2026 — /price adds t24 (rolling last-24h move) for the top-down scanner; same Yahoo calls, no extra cost
+const WORKER_VERSION = "12.7";   // 1 Dec 2026 — /price adds t1h (last-hour move) for the v36 strength meter; same Yahoo calls, no extra cost
+// prev: "12.6";   // 18 Nov 2026 — /price adds t24 (rolling last-24h move) for the top-down scanner; same Yahoo calls, no extra cost
 const SETUPS_CACHE_S = 60;
 const SETUP_MAX_H = 4;    // 12.5 (22 Oct 2026, was 12) — a morning setup must not fill in a different afternoon market
 /* Edge-cache key for GET /setups — the app key is stripped so the secret never forms part of a cache key. */
@@ -857,6 +858,9 @@ const WORKER_DEFAULT = {
             /* 12.6 — 10 Nov item 2: a rolling 24h "Daily" (now vs the price 24h ago by
                the clock) so early in the session the Daily column isn't a 3h sliver.
                Uses the same 2-day 5-minute bars already fetched — no extra calls. */
+            /* 12.7 — v36 strength meter "Last 1h" window, from the same 5m bars. */
+            const b1 = barBack(ib, 60);
+            const t1h = b1 ? pctOf(price, b1.bar.c) : null;
             const b24 = barBack(ib, 1440);
             const t24 = b24 ? pctOf(price, b24.bar.c) : null;
             /* Minutes of trading elapsed since the 7am AEST rollover, so the UI can
@@ -879,6 +883,7 @@ const WORKER_DEFAULT = {
               /* Amendment 19.8.26 — evidence travelling with the figures */
               t4hSpanMin: t4hSpanMin,       // minutes the "4H" column really covers
               t4hSpansBreak: t4hSpansBreak, // true ⇒ that window jumped a market break
+              t1h: t1h,                                  // 12.7 — % move vs 1h ago
               t24: t24,                                  // % move vs 24h ago (rolling)
               t24SpanMin: b24 ? b24.spanMin : null,      // minutes it really covers
               t24SpansBreak: b24 ? b24.spansBreak : false,
