@@ -41,7 +41,8 @@
        Cache API which is per-colo) and backs off when Forex Factory rate-limits.
    Bindings required: ANTHROPIC_API_KEY (secret), FH_APP_KEY (secret), FH_KV (KV).  */
 
-const WORKER_VERSION = "12.7";   // 1 Dec 2026 — /price adds t1h (last-hour move) for the v36 strength meter; same Yahoo calls, no extra cost
+const WORKER_VERSION = "12.8";   // 2 Dec 2026 — /price?series=1 adds 15-min closes for the last 24h (v37 strength lines); /strength sparks carry 1 year (v37 1W/1M/3M/1Y switch). Same Yahoo calls.
+// prev: "12.7";   // 1 Dec 2026 — /price adds t1h (last-hour move) for the v36 strength meter; same Yahoo calls, no extra cost
 // prev: "12.6";   // 18 Nov 2026 — /price adds t24 (rolling last-24h move) for the top-down scanner; same Yahoo calls, no extra cost
 const SETUPS_CACHE_S = 60;
 const SETUP_MAX_H = 4;    // 12.5 (22 Oct 2026, was 12) — a morning setup must not fill in a different afternoon market
@@ -809,6 +810,10 @@ const WORKER_DEFAULT = {
         const pairsParam = url.searchParams.get("pairs") || url.searchParams.get("pair") || "";
         const pairs = pairsParam.split(",").map(function (p) { return p.trim().toUpperCase(); }).filter(Boolean).slice(0, 15);
         const out = {}, failed = [];
+        const wantSeries = url.searchParams.get("series") === "1";
+        /* 12.8 — one absolute 15-minute grid for every pair, so the site can line the
+           28 series up without guessing: last 24h, 97 points, close at or before each tick. */
+        const gStep = 900, gEnd = Math.floor(Date.now() / 1000 / gStep) * gStep, gStart = gEnd - 96 * gStep;
         const today = new Date().toISOString().slice(0, 10);
         const dayStr = function (t) { return new Date(t * 1000).toISOString().slice(0, 10); };
         await Promise.all(pairs.map(async function (p) {
@@ -891,6 +896,14 @@ const WORKER_DEFAULT = {
               refPrice: ref,
               refAt: roIdx > 0 ? aestStamp(ib[roIdx - 1].t) : null
             };
+            if (wantSeries) {
+              const c = []; let k = 0, lastC = null;
+              for (let g = gStart; g <= gEnd; g += gStep) {
+                while (k < ib.length && ib[k].t + 300 <= g) { lastC = ib[k].c; k++; }
+                c.push(lastC == null ? null : Number(lastC.toPrecision(7)));
+              }
+              out[p].ser = { t0: gStart, step: gStep, c: c };
+            }
           } catch (e) { failed.push(p); }
         }));
         return J({ quotes: out, missing: failed, src: "yahoo", ts: new Date().toISOString() });
@@ -1117,7 +1130,7 @@ const WORKER_DEFAULT = {
        the whole answer is built once and held in KV for an hour. */
     if (url.pathname === "/strength" && req.method === "GET") {
       try {
-        const key = "strength:v1";
+        const key = "strength:v2";   // 12.8 — v2: sparks carry a year (was 60 days)
         const force = url.searchParams.get("force") === "1";
         if (KV && !force) { try { const hit = await KV.get(key); if (hit) { const o = JSON.parse(hit); o.cached = true; return J(o); } } catch (e) { } }
         const PAIRS28 = ["AUDCAD", "AUDCHF", "AUDJPY", "AUDNZD", "AUDUSD", "CADCHF", "CADJPY", "CHFJPY", "EURAUD", "EURCAD", "EURCHF", "EURGBP", "EURJPY", "EURNZD", "EURUSD", "GBPAUD", "GBPCAD", "GBPCHF", "GBPJPY", "GBPNZD", "GBPUSD", "NZDCAD", "NZDCHF", "NZDJPY", "NZDUSD", "USDCAD", "USDCHF", "USDJPY"];
@@ -1142,10 +1155,10 @@ const WORKER_DEFAULT = {
         const out = {};
         Object.keys(baskets).forEach(function (ccy) {
           const bars = baskets[ccy];
-          out[ccy] = { kind: "basket", name: ccy + " strength (basket of " + (Object.keys(closes).filter(function (p) { return p.indexOf(ccy) > -1; }).length) + " pairs)", perf: perfOf(bars), tech: technicals(bars), spark: bars.slice(-60).map(function (b) { return Number(b.c.toFixed(2)); }) };
+          out[ccy] = { kind: "basket", name: ccy + " strength (basket of " + (Object.keys(closes).filter(function (p) { return p.indexOf(ccy) > -1; }).length) + " pairs)", perf: perfOf(bars), tech: technicals(bars), spark: bars.slice(-260).map(function (b) { return Number(b.c.toFixed(2)); }) };
         });
         if (dxy && dxy.bars.length > 30) {
-          out.DXY = { kind: "index", name: "U.S. Dollar Index (ICE, real)", perf: perfOf(dxy.bars), tech: technicals(dxy.bars), spark: dxy.bars.slice(-60).map(function (b) { return Number(b.c.toFixed(2)); }), live: dxy.meta && dxy.meta.regularMarketPrice };
+          out.DXY = { kind: "index", name: "U.S. Dollar Index (ICE, real)", perf: perfOf(dxy.bars), tech: technicals(dxy.bars), spark: dxy.bars.slice(-260).map(function (b) { return Number(b.c.toFixed(2)); }), live: dxy.meta && dxy.meta.regularMarketPrice };
         }
         const resp = { strength: out, pairsUsed: Object.keys(closes).length, missing: failed, from: days[0] || null, to: days[days.length - 1] || null, ts: new Date().toISOString(), cached: false };
         if (KV && Object.keys(out).length >= 8) { try { await KV.put(key, JSON.stringify(resp), { expirationTtl: 3600 }); } catch (e) { } }

@@ -605,7 +605,15 @@ body:not([data-nav="flow"]) .flow-wrap{display:none}
 .pl-rule input[type=checkbox]{accent-color:var(--ac);width:15px;height:15px}
 .pl-rule input[type=number]{background:var(--sf2);border:1px solid var(--bd2);color:var(--tx);border-radius:6px;padding:3px 6px;font-family:'DM Mono',monospace;font-size:11.5px;width:64px}
 .pl-rule .unit{font-family:'DM Mono',monospace;font-size:11px;color:var(--mt)}
-.pl-rule .src{font-family:'DM Mono',monospace;font-size:10px;color:var(--mt);border:1px solid var(--bd2);border-radius:100px;padding:2px 8px}
+.pl-rule .src{font-family:'DM Mono',monospace;font-size:10px;color:var(--mt);border:1px solid var(--bd2);border-radius:100px;padding:2px 8px;background:transparent}
+button.src{cursor:pointer}button.src:hover{color:var(--tx);border-color:var(--ac)}
+#fh-back{position:fixed;left:16px;bottom:72px;z-index:60;display:flex;gap:4px}
+#fh-back button{font-family:'DM Mono',monospace;font-size:12.5px;padding:8px 14px;border-radius:100px;border:1px solid var(--ac);background:var(--bg,#111);color:var(--tx);cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+#fh-back button.x{padding:8px 11px;border-color:var(--bd2)}
+.idx-rng{display:inline-flex;gap:2px;margin-left:6px;vertical-align:middle}
+.idx-rng button{font-family:'DM Mono',monospace;font-size:10px;padding:1px 6px;border-radius:100px;border:1px solid var(--bd2);background:transparent;color:var(--mt);cursor:pointer}
+.idx-rng button.on{color:var(--tx);border-color:var(--ac);background:var(--adm)}
+.tx-str{font-size:9.5px;font-weight:700;border-radius:8px;padding:0 5px;margin-left:3px;border:1px solid}
 .pl-pairs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .pl-pc{font-family:'DM Mono',monospace;font-size:11px;border-radius:100px;padding:4px 10px;border:1px solid var(--bd2);color:var(--tx);background:var(--sf2)}
 .pl-pc.in{border-color:var(--ac);color:var(--tx)}
@@ -961,29 +969,39 @@ body.light .rt-dot.now{background:#c2410c;border-color:#c2410c;color:#fff}
 .rt-strip .rt-btn{padding:5px 14px;font-size:12.5px}
 #rt-page .rt-bar{margin-top:4px}
 
-/* v36 strength meter */
-.sm-tabs,.sm-wsel{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-.sm-wsel{margin:0 0 0 auto}
+/* v37 strength grid / strip / pair check / lines */
+.sm-k{font-family:'Syne',sans-serif;font-weight:800;font-size:16px;letter-spacing:.02em}
+.sm-grid{display:grid;grid-template-columns:62px repeat(4,minmax(0,1fr)) minmax(150px,1.2fr);gap:5px;align-items:center}
+.sm-hd{font-family:'DM Mono',monospace;font-size:11.5px;color:var(--mt);background:transparent;border:1px solid transparent;border-radius:6px;padding:5px 2px;text-align:center;cursor:pointer}
+.sm-hd.on{color:var(--tx);border-color:var(--ac);background:var(--adm)}
+.sm-hd.rd{cursor:default;text-align:left;padding-left:8px}
+.sm-cc{padding-left:4px}
+.sm-cell{border-radius:7px;padding:8px 4px;text-align:center;font-family:'DM Mono',monospace;font-size:13.5px;white-space:nowrap}
+.sm-cell b{font-weight:800}.sm-cell i{font-style:normal;font-size:11.5px;font-weight:600;opacity:.9}
+.sm-cell.up{background:rgba(74,222,128,0.14);color:var(--buy)}.sm-cell.dn{background:rgba(248,113,113,0.14);color:var(--sel)}
+.sm-cell.fl{background:rgba(127,127,127,0.12);color:var(--tx)}.sm-cell.na{background:rgba(127,127,127,0.06);color:var(--mt)}
+.sm-rd{font-size:13px;padding-left:8px}.sm-rd.up{color:var(--buy)}.sm-rd.dn{color:var(--sel)}.sm-rd.flat{color:var(--tx)}
+.sm-pc{margin-top:14px;padding-top:12px;border-top:1px solid var(--bd)}
+.sm-pch{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.sm-pcg{display:grid;grid-template-columns:90px repeat(4,minmax(0,1fr));gap:5px;align-items:center}
 .sm-wt{font-family:'DM Mono',monospace;font-size:11px;padding:4px 10px;border-radius:100px;border:1px solid var(--bd2);background:transparent;color:var(--mt);cursor:pointer}
 .sm-wt.on{color:var(--tx);border-color:var(--ac);background:var(--adm)}
-.sm-bars{display:flex;flex-direction:column;gap:6px}
-.sm-row{display:grid;grid-template-columns:44px minmax(120px,1fr) 64px 170px 150px;align-items:center;gap:10px;font-size:12.5px}
-.sm-c{font-family:'Syne',sans-serif;font-weight:800;font-size:15px}
-.sm-track{position:relative;height:14px;background:rgba(127,127,127,0.10);border-radius:7px;overflow:hidden}
-.sm-mid{position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--bd2)}
-.sm-bar{position:absolute;top:2px;bottom:2px;border-radius:5px}
-.sm-bar.pos{background:var(--buy)}.sm-bar.neg{background:var(--sel)}
-.sm-v{font-family:'DM Mono',monospace;font-weight:700;text-align:right}
-.sm-b{font-family:'DM Mono',monospace;font-size:11px;color:var(--mt)}
-.sm-b b{color:var(--tx)}
-.sm-tag{font-size:11px;padding:2px 8px;border-radius:100px;justify-self:start;border:1px solid var(--bd2);color:var(--mt)}
-.sm-tag.up{color:var(--buy);border-color:var(--buy)}.sm-tag.dn{color:var(--sel);border-color:var(--sel)}
 .sm-who{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:4px 16px;font-size:13px}
-.sm-strip{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 12px;padding:8px 10px;border:1px solid var(--bd);border-radius:var(--rs)}
-.sm-sl{font-family:'DM Mono',monospace;font-size:11px;color:var(--mt);margin-right:4px}
-.sm-chip{font-family:'DM Mono',monospace;font-size:12px;padding:3px 8px;border:1px solid;border-radius:8px;white-space:nowrap}
-.sm-chip i{font-style:normal;font-size:10px;color:var(--mt)}
-@media (max-width:760px){.sm-row{grid-template-columns:40px 1fr 60px}.sm-b,.sm-tag{grid-column:2 / 4}}
+.sm-strip{display:grid;grid-template-columns:repeat(8,minmax(0,1fr)) 150px;gap:6px;margin:0 0 12px}
+.sm-tile{display:flex;flex-direction:column;align-items:center;gap:1px;border:1px solid var(--bd);border-radius:8px;padding:6px 2px;cursor:pointer;font-family:'DM Mono',monospace;color:var(--tx)}
+.sm-tile b{font-weight:800;font-size:14px}.sm-tile i{font-style:normal;font-size:11px;font-weight:600}
+.sm-tile.up{background:rgba(74,222,128,0.12)}.sm-tile.up b,.sm-tile.up i{color:var(--buy)}
+.sm-tile.dn{background:rgba(248,113,113,0.12)}.sm-tile.dn b,.sm-tile.dn i{color:var(--sel)}
+.sm-tile.fl{background:rgba(127,127,127,0.10)}.sm-tile.on{outline:2px solid var(--ac);outline-offset:-1px}
+.sm-sel{width:150px;height:100%;min-height:44px;font-family:'DM Mono',monospace;font-size:12.5px;background:var(--bg2,transparent);color:var(--tx);border:1px solid var(--bd2);border-radius:8px;padding:0 8px}
+.sm-lc{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.sm-lw{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:12px;align-items:start}
+.sm-svg{width:100%;height:auto;cursor:crosshair}
+.sm-ax{font-family:'DM Mono',monospace;font-size:10px;fill:var(--mt)}
+.sm-lbl{font-family:'Syne',sans-serif;font-size:11px;font-weight:800}
+.sm-rank{font-family:'DM Mono',monospace;font-size:12.5px;line-height:1.75}
+.sm-rn{display:inline-block;width:16px;color:var(--mt);font-size:11px}
+@media (max-width:760px){.sm-grid{grid-template-columns:48px repeat(4,minmax(0,1fr))}.sm-rd,.sm-hd.rd{display:none}.sm-strip{grid-template-columns:repeat(4,minmax(0,1fr))}.sm-sel{grid-column:1 / 5;width:100%}.sm-lw{grid-template-columns:1fr}.sm-pcg{grid-template-columns:70px repeat(4,minmax(0,1fr))}}
 </style>
 </head>
 <body data-sect="analysis">
@@ -1593,6 +1611,10 @@ body.light .rt-dot.now{background:#c2410c;border-color:#c2410c;color:#fff}
     <div class="cl" style="display:flex;align-items:center;gap:10px">Strength meter — who's strong, who's weak right now <button class="pip-fccy" style="margin-left:auto" onclick="smLoad(true)">↺ Refresh</button></div>
     <div id="sm-full"><div class="ld" style="padding:12px"><div class="sp"></div>Measuring all 28 pairs…</div></div>
   </div>
+  <div class="card" style="margin-bottom:14px">
+    <div class="cl">Strength lines — how the ranking changed over the day</div>
+    <div id="sm-lines"><div class="ld" style="padding:12px"><div class="sp"></div>Loading the last 24 hours…</div></div>
+  </div>
   <div class="scan-controls" style="margin-bottom:10px;align-items:center">
     <button class="sb" onclick="loadStrength(true)">↺ Refresh</button>
     <span class="meta" id="idx-meta" style="margin-top:0"></span>
@@ -1923,6 +1945,16 @@ body.light .rt-dot.now{background:#c2410c;border-color:#c2410c;color:#fff}
     <button class="sb" id="syscheck-run" style="margin-top:10px;padding:7px 16px;font-size:12.5px" onclick="runSysCheckNow()">Run check now</button>
   </div>
   <div class="card">
+    <div class="ai"><div class="aq">What's new in v37 (2 Dec 2026) — strength on every timeframe at once, strength lines you can play, and patterns checked against strength</div><div class="aa">
+      · <b>Strength grid</b> (Indices). One row per currency, one column per timeframe — 1h · 4h · since 8am · week — so you see straight away whether a currency is strong everywhere or only on the short timeframes. Tap a heading to rank by it. Green = strong, red = weak, grey = fewer than 5 of its 7 pairs agree; ▲6 = up against 6 of 7. The <b>Read</b> column says it in words: strong on every timeframe, dip in a strong week, bounce in a weak week, and so on.<br>
+      · <b>Pair check.</b> Pick a pair and it does the subtraction for every timeframe: CAD bar − JPY bar = the gap, ≈ pips, and the pair's actual move beside it. On 2 Dec CAD's bar was shorter "since 8am" than "this week" and read like CAD falling — but CAD was still above JPY, so CAD/JPY kept rising. A pair follows the <i>gap</i>, not either bar on its own.<br>
+      · <b>Strength lines.</b> Each currency's path over the last 24h, since 8am or the last 4h, all starting at 0, in the site's currency colours. Press <b>▶ Play</b> to walk the ranking forward in time, or hover / tap the chart to look back. The Pair check pair is highlighted, with the gap between its two lines marked — that gap is the pair's own chart.<br>
+      · <b>Trends strip</b> now fits on one line: eight equal tiles in rank order with the timeframe in a dropdown. Tap a currency to filter the trend table to it.<br>
+      · <b>Plan</b> — the "from Trends / from Indices …" tags open that tab, and a <b>← Back to Plan</b> button brings you back to the same step.<br>
+      · <b>Indices</b> — the trend line switches between <b>1W · 1M · 3M · 1Y</b> (was fixed at 60 days), with the % change over that span under it.<br>
+      · <b>Technicals</b> — Ascending (buy / sell) rows now carry <b>✓ strength</b> when this week's strength gap agrees, <b>⚠ clash</b> when it points the other way (e.g. an Ascending buy on USD/CAD in a week CAD is strongest). New pattern <b>⚡ Pullbacks with strength</b> keeps only the dips that agree.<br>
+      · <b>Routes</b> — new trial route <b>Strength → pullbacks</b>: Indices (strong vs weak) → Technicals (pullbacks with strength switched on) → Daily levels → Calculator.
+    </div></div>
     <div class="ai"><div class="aq">What's new in v36 (1 Dec 2026) — a strength meter, an Event review that starts from currency + time, and colour everywhere</div><div class="aa">
       · <b>Currency strength meter</b> (top of <b>Indices</b>, slim strip on <b>Trends</b>). All eight currencies ranked strongest to weakest from the 28 live pairs, over the last 1h, last 4h, since the rollover or this week. Each bar says how broad the move is — <i>"up vs 6 of 7"</i> is the currency itself moving; <i>"up vs 2 of 7"</i> is one or two pairs. Tags: strong / weak across the board, broadly firm / soft, mixed. No AI, no extra cost.<br>
       · <b>Who's really moving.</b> Under the meter, the biggest pair moves with which side drove them — e.g. <i>GBP/AUD +71p — mostly AUD weakness</i>. On 30 Nov GBP looked strong on the charts, but it was AUD, NZD, CHF and CAD that were weak. This makes that visible at a glance. The widest gap (strongest vs weakest) is named too.<br>
@@ -2484,7 +2516,7 @@ function dismissBanner(){
 /* ══════════════════════════════════════
    HEADER DATE
 ══════════════════════════════════════ */
-var FH_BUILD='v36'; // 1 Dec 2026 — 30.11.26 AMENDMENTS + 30 Nov chat: Ask IQ Review starts from currency + time (calendar auto-match within 30 min incl. low impact, >24h-old warning, plain verdict line, 'latest' capped at +4h); currency strength meter (1h/4h/since rollover/week, breadth 'up vs N of 7') on Indices + strip on Trends with "who's really moving" drivers (worker 12.7 t1h); briefing high-impact alert names the currency, time and pairs; currency colour-coding on alerts, shared theme, strength chips, check lines; calculator Session row totals lots + pips // 19 Nov 2026 — key releases (jobs, CPI, GDP, rate decisions, retail sales) the backup calendar feed rates Medium now count as High everywhere, so Plan/IQ no longer say 'no high-impact news' straight after AU jobs; Print/PDF file name is short and Windows-safe again // 18 Nov 2026 — 10 Nov AMENDMENTS: scanner setups carrying the AI's working-out (or a field written twice) are discarded, never shown or fed to the bots; top-down Daily = rolling last 24h (worker 12.6 t24) with 'Since 7am' toggle kept; Watchlist Technicals pattern key (All positive / All negative / Ascending buy / sell) // 16 Nov 2026 — MARKET IQ HAND-OFF FIX: opening IQ from a Low-impact (or any not-listed) calendar event no longer says 'Pick an event first' — the pickers keep their selection when the event list refreshes, and the open 'something not on the calendar' row is trusted // 4 Nov 2026 — Routes moved to its own tab; a slim strip shows only while a route is running // 4 Nov 2026 — PRESENTATION BATCH (Appealing · Ease of use · Results): calendar rows bordered by impact, light-theme buttons/badges/text readable, tree map Currency colours turn pairs round to read from the column (↺ dashed, broker name under), planner Max lots + room-at-max bar vs ATR, Routes bar (presets + build your own, ★ default), Plan 'Start from a currency', Plan trend step explains itself and never drops on an empty feed // 3 Nov 2026 — TRADE IDEA REVIEW SEES TODAY'S EVENTS: calendar look-back 24h (was 1h), measured before/after table for each high-impact event on the pair, 'why did…' questions answered (what happened / why / what it means) instead of graded as a setup, direction checked against measured prices, Open in IQ Event Review button // 27 Oct 2026 — SCANNER GATES REWORKED: stops that are too tight are widened by the checker (beyond the 4H swing, ≥ half ATR) and the target stretched to the next measured level if R:R needs it; 'moving against it now' (0.4× ATR) and 'too extended' are amber warnings held back from All-to-trade instead of rejections; AI given each pair's exact stop / room / 4H-swing numbers; intro text no longer read as a 'no pair' setup // 22 Oct 2026 — SCANNER QUALITY GATES: stop ≥ half ATR and beyond the 4H swing, no entries within half an ATR of the week high/low, yen intervention zone holds JPY-sell trades, shared-theme tag, held-back setups named per pair // 15 Oct 2026 — TRUST BATCH C+D: calendar source labelled everywhere + feed-only loads, sentiment checked against measured strength (6h), weekly events from the calendar feed, Indices 'today' from the 7am rollover, correlation drops incomplete days, no hard-coded pip rates, gap filled?, Outlook direction check, trade reviews grounded + figures verified // 15 Oct 2026 — TRUST BATCH A+B: measured levels (/levels) behind every AI level, level + setup checks vs live price/ATR, no forced setups, feed send-time re-check + per-setup age, Plan 'not checked' instead of pass, honest 'Do they agree?' labels, generation stamps // 15 Oct 2026 — measured-moves table: latest shows hours after the release, clean prices, range never negative (worker 12.2) // 15 Oct 2026 — IQ Event review anchored to MEASURED price moves (worker /move), verdict check + auto-redo, Sonnet for screenshot reviews // Columns colour switch Chart/Currency // column tiles coloured like the chart // pair filters on their own line under the timeframes // 13 Oct 2026 — Amendments 20: system check light, indices 'Do they agree?', tree map currency filters + columns, closed-market gap wording // Plan: shortlist ranked by gap + money line + Print/Save; policy test 17 Sep // Plan news-risk looks back as well as forward, flag-not-drop option, honest card + IQ question, empty AI replies not saved // IQ picker shows impact + currency colour; briefing news rows: impact border + IQ button // Plan chips show the state after each step, not the final result // 16 Sep 2026 — ForexFlow: Classic / Flow navigation toggle, grouped tabs with colour families, Plan tab // 16 Sep 2026 — calendar six-day grid, correlation Ask IQ, labels, paste hint, mud-map link // 16 Sep 2026 — amendments 14.9.26: Ask IQ on the research tabs, print/save everywhere, calendar collapse + grid, paste screenshots // bump on every delivered change — shown in the header so it's always obvious which version is loaded
+var FH_BUILD='v37'; // 2 Dec 2026 — strength GRID (every timeframe, tap a heading to rank, Read column), Trends strip on one line + timeframe dropdown + tap to filter, Pair check (gap = pair move), Strength lines chart with Play over 24h (worker 12.8 ?series=1), Plan 'from' tags open the tab + Back to Plan, Indices trend line 1W/1M/3M/1Y (worker 12.8 year of sparks, KV strength:v2), Technicals ✓ strength / ⚠ clash + '⚡ Pullbacks with strength', route 'Strength → pullbacks' // 1 Dec 2026 — 30.11.26 AMENDMENTS + 30 Nov chat: Ask IQ Review starts from currency + time (calendar auto-match within 30 min incl. low impact, >24h-old warning, plain verdict line, 'latest' capped at +4h); currency strength meter (1h/4h/since rollover/week, breadth 'up vs N of 7') on Indices + strip on Trends with "who's really moving" drivers (worker 12.7 t1h); briefing high-impact alert names the currency, time and pairs; currency colour-coding on alerts, shared theme, strength chips, check lines; calculator Session row totals lots + pips // 19 Nov 2026 — key releases (jobs, CPI, GDP, rate decisions, retail sales) the backup calendar feed rates Medium now count as High everywhere, so Plan/IQ no longer say 'no high-impact news' straight after AU jobs; Print/PDF file name is short and Windows-safe again // 18 Nov 2026 — 10 Nov AMENDMENTS: scanner setups carrying the AI's working-out (or a field written twice) are discarded, never shown or fed to the bots; top-down Daily = rolling last 24h (worker 12.6 t24) with 'Since 7am' toggle kept; Watchlist Technicals pattern key (All positive / All negative / Ascending buy / sell) // 16 Nov 2026 — MARKET IQ HAND-OFF FIX: opening IQ from a Low-impact (or any not-listed) calendar event no longer says 'Pick an event first' — the pickers keep their selection when the event list refreshes, and the open 'something not on the calendar' row is trusted // 4 Nov 2026 — Routes moved to its own tab; a slim strip shows only while a route is running // 4 Nov 2026 — PRESENTATION BATCH (Appealing · Ease of use · Results): calendar rows bordered by impact, light-theme buttons/badges/text readable, tree map Currency colours turn pairs round to read from the column (↺ dashed, broker name under), planner Max lots + room-at-max bar vs ATR, Routes bar (presets + build your own, ★ default), Plan 'Start from a currency', Plan trend step explains itself and never drops on an empty feed // 3 Nov 2026 — TRADE IDEA REVIEW SEES TODAY'S EVENTS: calendar look-back 24h (was 1h), measured before/after table for each high-impact event on the pair, 'why did…' questions answered (what happened / why / what it means) instead of graded as a setup, direction checked against measured prices, Open in IQ Event Review button // 27 Oct 2026 — SCANNER GATES REWORKED: stops that are too tight are widened by the checker (beyond the 4H swing, ≥ half ATR) and the target stretched to the next measured level if R:R needs it; 'moving against it now' (0.4× ATR) and 'too extended' are amber warnings held back from All-to-trade instead of rejections; AI given each pair's exact stop / room / 4H-swing numbers; intro text no longer read as a 'no pair' setup // 22 Oct 2026 — SCANNER QUALITY GATES: stop ≥ half ATR and beyond the 4H swing, no entries within half an ATR of the week high/low, yen intervention zone holds JPY-sell trades, shared-theme tag, held-back setups named per pair // 15 Oct 2026 — TRUST BATCH C+D: calendar source labelled everywhere + feed-only loads, sentiment checked against measured strength (6h), weekly events from the calendar feed, Indices 'today' from the 7am rollover, correlation drops incomplete days, no hard-coded pip rates, gap filled?, Outlook direction check, trade reviews grounded + figures verified // 15 Oct 2026 — TRUST BATCH A+B: measured levels (/levels) behind every AI level, level + setup checks vs live price/ATR, no forced setups, feed send-time re-check + per-setup age, Plan 'not checked' instead of pass, honest 'Do they agree?' labels, generation stamps // 15 Oct 2026 — measured-moves table: latest shows hours after the release, clean prices, range never negative (worker 12.2) // 15 Oct 2026 — IQ Event review anchored to MEASURED price moves (worker /move), verdict check + auto-redo, Sonnet for screenshot reviews // Columns colour switch Chart/Currency // column tiles coloured like the chart // pair filters on their own line under the timeframes // 13 Oct 2026 — Amendments 20: system check light, indices 'Do they agree?', tree map currency filters + columns, closed-market gap wording // Plan: shortlist ranked by gap + money line + Print/Save; policy test 17 Sep // Plan news-risk looks back as well as forward, flag-not-drop option, honest card + IQ question, empty AI replies not saved // IQ picker shows impact + currency colour; briefing news rows: impact border + IQ button // Plan chips show the state after each step, not the final result // 16 Sep 2026 — ForexFlow: Classic / Flow navigation toggle, grouped tabs with colour families, Plan tab // 16 Sep 2026 — calendar six-day grid, correlation Ask IQ, labels, paste hint, mud-map link // 16 Sep 2026 — amendments 14.9.26: Ask IQ on the research tabs, print/save everywhere, calendar collapse + grid, paste screenshots // bump on every delivered change — shown in the header so it's always obvious which version is loaded
 /* Stale-tab killer: every so often, check whether a newer build has been deployed.
    If so, show a can't-miss banner telling the user to reload — long-open tabs silently
    running old code caused repeated "the fix didn't work" confusion. */
@@ -3593,7 +3625,14 @@ var ROUTE_NOTES={
 var ROUTE_PRESETS=[
   {id:'p-find',name:'Find a trade',steps:['today:brief','research:trends','research:tech','pairs:daily','iq:idea']},
   {id:'p-scan',name:'Scanner first',steps:['today:brief','pairs:scan','research:tech','research:heat','iq:idea']},
-  {id:'p-sess',name:'Session start',steps:['today:sessions','today:calendar','research:tech','research:heat']}
+  {id:'p-sess',name:'Session start',steps:['today:sessions','today:calendar','research:tech','research:heat']},
+  /* v37 trial (2 Dec, John: "link these things… maybe trialing this in the routes") */
+  {id:'p-pull',name:'Strength → pullbacks',steps:['research:indices','research:tech','pairs:daily','journal:calc'],
+   notes:{'research:indices':'find currencies strong or weak on every timeframe, or a dip in a strong week. Pick one strong and one weak — Pair check shows the gap.',
+          'research:tech':'"⚡ Pullbacks with strength" is switched on: small timeframes dipping against the bigger trend, AND the week\'s strength agrees. ⚠ rows fight the strength — skip them.',
+          'pairs:daily':'open your candidate: daily bias and the measured levels for entry, stop and target. Wait for 15m / 1H to turn back with the trend.',
+          'journal:calc':'size it before you place it.'},
+   acts:{'research:tech':function(){ _techPat='pull'; techStrEnsure(); renderTech(); }}}
 ];
 function routeStepList(){ var L=[]; FLOW_TABS.forEach(function(t){ if(t.id==='routes') return; t.subs.forEach(function(sb){ var k=t.id+':'+sb.id; ROUTE_STEPS[k]={name:sb.name==="Today's plan"?'Plan':sb.name==='Technicals'?'Technicals':sb.name}; L.push(k); }); }); return L; }
 function routesAll(){ var mine=[]; try{ mine=JSON.parse(LS.get('fh_routes')||'[]')||[]; }catch(e){} return ROUTE_PRESETS.concat(mine); }
@@ -3620,7 +3659,7 @@ function renderRoutes(){
   if(r){
     h+='<div class="rt-steps">'+r.steps.map(function(k,i){ var cls=i<_rt.step?'done':i===_rt.step?'now':''; return (i?'<span class="rt-sep"></span>':'')+'<button class="rt-stp '+cls+'" onclick="routeGo('+i+')"><i>'+(i<_rt.step?'✓':i+1)+'</i>'+esc((ROUTE_STEPS[k]||{}).name||k)+'</button>'; }).join('')+'</div>';
     var k=r.steps[_rt.step], last=_rt.step>=r.steps.length-1;
-    h+='<div class="rt-note"><p><b>Step '+(_rt.step+1)+' · '+esc((ROUTE_STEPS[k]||{}).name||k)+':</b> '+esc(ROUTE_NOTES[k]||'')+'</p><div style="display:flex;gap:8px;flex-wrap:wrap">'
+    h+='<div class="rt-note"><p><b>Step '+(_rt.step+1)+' · '+esc((ROUTE_STEPS[k]||{}).name||k)+':</b> '+esc((r.notes&&r.notes[k])||ROUTE_NOTES[k]||'')+'</p><div style="display:flex;gap:8px;flex-wrap:wrap">'
       +(r.id!==def?'<button class="rt-btn ghost" onclick="routeSetDef(\''+r.id+'\')" title="Ready on the bar when the site opens">★ Make default</button>':'')
       +(r.id.indexOf('p-')!==0?'<button class="rt-btn ghost" onclick="routeBuild(\''+r.id+'\')">Edit</button>':'')
       +(_rt.running?'<button class="rt-btn" onclick="routeNext()">'+(last?'Finish ✓':'Next: '+esc((ROUTE_STEPS[r.steps[_rt.step+1]]||{}).name||'')+' →')+'</button>':'<button class="rt-btn" onclick="routeStart()">Start route →</button>')+'</div></div>';
@@ -3634,19 +3673,36 @@ function renderRouteStrip(){
   var r=_rt.running&&routeById(_rt.on); if(!r){ w.innerHTML=''; return; }
   var k=r.steps[_rt.step], last=_rt.step>=r.steps.length-1;
   w.innerHTML='<div class="rt-strip"><span class="rt-sn">'+esc(r.name)+'</span><span class="rt-dots">'+r.steps.map(function(x,i){return '<button class="rt-dot'+(i<_rt.step?' done':i===_rt.step?' now':'')+'" onclick="routeGo('+i+')" title="'+esc((ROUTE_STEPS[x]||{}).name||x)+'">'+(i+1)+'</button>';}).join('')+'</span>'
-    +'<span class="rt-sm"><b>Step '+(_rt.step+1)+' of '+r.steps.length+' · '+esc((ROUTE_STEPS[k]||{}).name||k)+':</b> '+esc(ROUTE_NOTES[k]||'')+'</span>'
+    +'<span class="rt-sm"><b>Step '+(_rt.step+1)+' of '+r.steps.length+' · '+esc((ROUTE_STEPS[k]||{}).name||k)+':</b> '+esc((r.notes&&r.notes[k])||ROUTE_NOTES[k]||'')+'</span>'
     +'<button class="rt-btn" onclick="routeNext()">'+(last?'Finish ✓':'Next →')+'</button><button class="rt-chip x" onclick="routeStop()" title="Stop this route">✕</button></div>';
 }
 function routeStart(){ _rt.running=true; _rt.step=0; routeSaveState(); routeGo(0); }
 function routeStop(){ _rt.running=false; routeSaveState(); renderRoutes(); }
 function routePick(id){ _rt.on=id; _rt.step=0; _rt.build=null; _rt.running=false; routeSaveState(); renderRoutes(); }
-function routeGo(i){ var r=routeById(_rt.on); if(!r) return; _rt.step=Math.max(0,Math.min(i,r.steps.length-1)); _rt.running=true; routeSaveState();
-  var k=r.steps[_rt.step].split(':');
+/* v37 — open any tab by its 'main:sub' key (Routes, Plan "from" links). */
+function fhOpenKey(key){
+  var k=key.split(':');
   if(navMode()==='flow') flowGo(k[0],k[1]);
   else { /* Classic: open the panel directly (flowGo would repaint the Flow accent) */
     var t=FLOW_TABS.filter(function(x){return x.id===k[0];})[0], sb=t&&t.subs.filter(function(x){return x.id===k[1];})[0];
     if(sb){ var nb=null; document.querySelectorAll('.nb').forEach(function(b){ if(!nb&&(b.getAttribute('onclick')||'').indexOf("'"+sb.sec+"'")>-1) nb=b; }); showS(sb.sec,nb); if(sb.go) sb.go(); var mainEl=document.querySelector('.main'); if(mainEl) mainEl.scrollTo({top:0,behavior:'smooth'}); } }
+  window.scrollTo&&window.scrollTo({top:0,behavior:'smooth'});
+}
+function routeGo(i){ var r=routeById(_rt.on); if(!r) return; _rt.step=Math.max(0,Math.min(i,r.steps.length-1)); _rt.running=true; routeSaveState();
+  var key=r.steps[_rt.step]; fhOpenKey(key);
+  if(r.acts&&r.acts[key]) try{ r.acts[key](); }catch(e){}
   renderRoutes(); }
+/* v37 — 2 Dec (John): the "from Trends" tags on the Plan steps open that tab, with a
+   "← Back to Plan" button so you can return to the same step. */
+var PLAN_SRC_KEY={Briefing:'today:brief',Calendar:'today:calendar',Correlation:'research:corr',Indices:'research:indices',Sessions:'today:sessions',Technicals:'research:tech',Trends:'research:trends'};
+function planSrcGo(src){
+  var k=PLAN_SRC_KEY[src]; if(!k) return;
+  fhOpenKey(k);
+  var b=document.getElementById('fh-back');
+  if(!b){ b=document.createElement('div'); b.id='fh-back'; document.body.appendChild(b); }
+  b.innerHTML='<button onclick="planBack()">← Back to Plan · step '+(_planOpen+1)+'</button><button class="x" onclick="this.parentNode.remove()" title="Close">✕</button>';
+}
+function planBack(){ var b=document.getElementById('fh-back'); if(b) b.remove(); fhOpenKey('plan:plan'); try{ renderPlan(); }catch(e){} }
 function routeNext(){ var r=routeById(_rt.on); if(!r) return; if(_rt.step>=r.steps.length-1){ _rt.step=0; _rt.running=false; routeSaveState(); renderRoutes(); showToast('Route finished — "'+r.name+'" is ready for next time'); return; } routeGo(_rt.step+1); }
 function routeSetDef(id){ try{ LS.set('fh_route_def',id); }catch(e){} renderRoutes(); showToast('★ '+(routeById(id)||{}).name+' is now your default route'); }
 function routeBuild(editId){ var e=editId?routeById(editId):null; _rt.build={id:e?e.id:null,name:e?e.name:'',steps:e?e.steps.slice():[],def:e?routeDef()===e.id:false}; renderRoutes(); var n=document.getElementById('rt-name'); if(n) n.focus(); }
@@ -7872,7 +7928,21 @@ var TECH_PATS={pos:['All positive','Most timeframes buying at the top, down to a
   neg:['All negative','Most timeframes selling at the top, down to all buying at the bottom. Tagged rows are selling on all five.'],
   ascb:['Ascending (buy)','Daily and Weekly buying while 15m or 1H is selling — a dip on the small timeframes inside an uptrend. Possible buy entry with the bigger trend; wait for the small timeframes to turn back up.'],
   ascs:['Ascending (sell)','Daily and Weekly selling while 15m or 1H is buying — a bounce on the small timeframes inside a downtrend. Possible sell entry with the bigger trend; wait for the small timeframes to turn back down.']};
-function setTechPat(v){_techPat=(_techPat===v?'':v);renderTech();}
+function setTechPat(v){_techPat=(_techPat===v?'':v); if(_techPat) techStrEnsure(); renderTech();}
+/* v37 — 2 Dec (John, pics 5+6): link the patterns to strength. A pullback is only worth
+   taking WITH the strength: the week's gap between the pair's two currencies (meter
+   'This week', falling back to the Indices 1W basket) must point the same way.
+   'pull' = Ascending buy or sell where that gap agrees — the "Strength → pullbacks" route. */
+TECH_PATS.pull=['Pullbacks with strength','Ascending buy or sell where this week\'s strength gap agrees: the bigger currency is broadly stronger for a buy, broadly weaker for a sell. These are the dips worth watching; wait for 15m / 1H to turn back with the trend.'];
+var _techStrBusy=false;
+function techStrEnsure(){ if(_smLast||_techStrBusy) return; _techStrBusy=true; liveQuotes(FH_PAIRS).then(function(q){ _smLast={q:q,at:Date.now()}; _techStrBusy=false; renderTech(); }).catch(function(){ _techStrBusy=false; }); }
+function techWeekScores(){
+  if(_smLast){ var r=smCompute(_smLast.q,'wk'); if(r.list.length){ var o={}; r.list.forEach(function(x){o[x.c]=x.s;}); return {s:o,src:'meter · this week'}; } }
+  if(_idx&&_idx.strength){ var o2={},n=0; SM_CCYS.forEach(function(c){ var x=_idx.strength[c]; if(x&&x.perf&&x.perf.w1!=null){ o2[c]=x.perf.w1; n++; } }); if(n>=6) return {s:o2,src:'Indices · 1W'}; }
+  return null;
+}
+/* +1 = strength agrees with a BUY of the pair, −1 = agrees with a SELL, 0 = no clear gap */
+function techStrDir(p,W){ if(!W) return null; var a=W.s[p.slice(0,3)],b=W.s[p.slice(3,6)]; if(a==null||b==null) return null; var g=a-b; return g>0.1?1:g<-0.1?-1:0; }
 function techPatFit(r,pat){
   var T=0.1,lo=[r['15m'],r['1h']],hi=[r['1d'],r['1w']];
   var all=TECH_TFS.map(function(tf){return r[tf[0]];});
@@ -7880,6 +7950,7 @@ function techPatFit(r,pat){
   if(pat==='neg') return all.every(function(v){return v!=null&&v<=-T;});
   if(pat==='ascb') return hi.every(function(v){return v!=null&&v>=T;})&&lo.some(function(v){return v!=null&&v<=-T;});
   if(pat==='ascs') return hi.every(function(v){return v!=null&&v<=-T;})&&lo.some(function(v){return v!=null&&v>=T;});
+  if(pat==='pull'){ var W=techWeekScores(), d=techStrDir(r.sym,W); return (techPatFit(r,'ascb')&&d===1)||(techPatFit(r,'ascs')&&d===-1); }
   return false;
 }
 function techPatScore(r,pat){
@@ -7889,6 +7960,7 @@ function techPatScore(r,pat){
   if(pat==='pos') return (npos-nneg)*10+mean(all);
   if(pat==='neg') return (nneg-npos)*10-mean(all);
   var gap=mean([r['4h'],r['1d'],r['1w']])-mean([r['15m'],r['1h']]);
+  if(pat==='pull') return Math.abs(gap);
   return pat==='ascb'?gap:-gap;
 }
 function toggleTechMajors(){_techMajors=!_techMajors;renderTech();}
@@ -7903,13 +7975,13 @@ function renderTech(){
     ['AUD','CAD','CHF','EUR','GBP','JPY','NZD','USD','XAU'].forEach(function(c){f+='<button class="pip-fccy'+(_techCcy===c?' all-active':'')+'" style="color:'+ccyCol(c)+'" onclick="setTechCcy(\''+c+'\')">'+c+'</button>';});
     f+='<button class="pip-fccy'+(_techMajors?' all-active':'')+'" style="margin-left:auto" onclick="toggleTechMajors()">'+(_techMajors?'Majors only ✓':'Majors only')+'</button>';
     f+='<div style="flex-basis:100%;display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:6px"><span class="muted" style="font-size:11px;margin-right:2px">Pattern:</span>';
-    [['pos','▲ All positive','#4ade80'],['neg','▼ All negative','#f87171'],['ascb','↗ Ascending (buy)','#4ade80'],['ascs','↘ Ascending (sell)','#f87171']].forEach(function(b){
+    [['pos','▲ All positive','#4ade80'],['neg','▼ All negative','#f87171'],['ascb','↗ Ascending (buy)','#4ade80'],['ascs','↘ Ascending (sell)','#f87171'],['pull','⚡ Pullbacks with strength','#fbbf24']].forEach(function(b){
       var a=_techPat===b[0];
       f+='<button class="pip-fccy" onclick="setTechPat(\''+b[0]+'\')" style="color:'+b[2]+';border-color:'+(a?b[2]:'var(--bd2)')+';background:'+(a?b[2]+'22':'transparent')+'">'+b[1]+'</button>';
     });
     if(_techPat) f+='<button class="pip-fccy" onclick="setTechPat(\''+_techPat+'\')" title="Back to the normal order">✕ Clear</button>';
     f+='</div>';
-    if(_techPat) f+='<div class="ss" style="flex-basis:100%;margin:6px 0 0">'+esc(TECH_PATS[_techPat][1])+'</div>';
+    if(_techPat){ var W0=techWeekScores(); f+='<div class="ss" style="flex-basis:100%;margin:6px 0 0">'+esc(TECH_PATS[_techPat][1])+(['ascb','ascs','pull'].indexOf(_techPat)>-1?' <span class="muted">Strength check: '+(W0?'✓ agrees / ⚠ clash with this week\'s strength ('+esc(W0.src)+').':'loading this week\'s strength…')+'</span>':'')+'</div>'; }
     filt.innerHTML=f;
   }
   var pairs=FH_PAIRS.filter(function(p){
@@ -7942,8 +8014,16 @@ function renderTech(){
   if(_techPat&&rows.length&&!nFit) h+='<tr><td colspan="7" style="text-align:center;padding:12px;color:var(--mt);font-size:12px">No pair fits <b>'+esc(TECH_PATS[_techPat][0])+'</b> right now — closest first below.</td></tr>';
   rows.forEach(function(r){
     if(_techPat&&nFit&&!r._fit&&!divDone){divDone=true;h+='<tr><td colspan="7" style="padding:8px 12px;font-size:11px;color:var(--mt);border-top:2px solid var(--bd2)">'+nFit+' pair'+(nFit>1?'s fit':' fits')+' '+esc(TECH_PATS[_techPat][0])+' ↑ · other pairs, closest first ↓</td></tr>';}
-    var patCol=(_techPat==='pos'||_techPat==='ascb')?'#4ade80':'#f87171';
-    var fitTag=(_techPat&&r._fit)?' <span style="font-size:9.5px;font-weight:700;color:'+patCol+';border:1px solid '+patCol+';border-radius:8px;padding:0 5px;margin-left:3px">'+esc(TECH_PATS[_techPat][0])+'</span>':'';
+    var isBuy=_techPat==='pos'||_techPat==='ascb'||(_techPat==='pull'&&techPatFit(r,'ascb'));
+    var patCol=_techPat==='pull'?(isBuy?'#4ade80':'#f87171'):(_techPat==='pos'||_techPat==='ascb')?'#4ade80':'#f87171';
+    var fitTag=(_techPat&&r._fit)?' <span style="font-size:9.5px;font-weight:700;color:'+patCol+';border:1px solid '+patCol+';border-radius:8px;padding:0 5px;margin-left:3px">'+esc(_techPat==='pull'?(isBuy?'Pullback buy':'Pullback sell'):TECH_PATS[_techPat][0])+'</span>':'';
+    if(_techPat&&r._fit&&(_techPat==='ascb'||_techPat==='ascs'||_techPat==='pull')){
+      var Wk=techWeekScores(), sd=techStrDir(r.sym,Wk), want=(_techPat==='ascb'||(_techPat==='pull'&&isBuy))?1:-1;
+      if(sd!=null){ var a3=r.sym.slice(0,3),b3=r.sym.slice(3,6), ga=Wk.s[a3]-Wk.s[b3];
+        var tip=a3+' '+(Wk.s[a3]>=0?'+':'')+Wk.s[a3].toFixed(2)+'% vs '+b3+' '+(Wk.s[b3]>=0?'+':'')+Wk.s[b3].toFixed(2)+'% this week — gap '+(ga>=0?'+':'')+ga.toFixed(2)+'%';
+        fitTag+=sd===want?' <span class="tx-str" style="color:#4ade80;border-color:#4ade80" title="'+esc(tip+' — strength agrees')+'">✓ strength</span>'
+          :sd===0?' <span class="tx-str" style="color:var(--mt);border-color:var(--bd2)" title="'+esc(tip+' — no clear strength gap')+'">~ no gap</span>'
+          :' <span class="tx-str" style="color:#fbbf24;border-color:#fbbf24" title="'+esc(tip+' — the week\'s strength points the other way')+'">⚠ clash</span>'; } }
     h+='<tr class="tech-row" onclick="toggleTechRow(\''+r.sym+'\')" title="Tap for the full indicator grid"'+((_techPat&&r._fit)?' style="box-shadow:inset 3px 0 0 '+patCol+'"':((_techPat&&!r._fit)?' style="opacity:.6"':''))+'><td><span onclick="event.stopPropagation();goToPair(\''+r.sym+'\')" title="Open '+r.sym+' in Analysis" style="cursor:pointer">'+pairSpan(r.sym)+'</span>'+fitTag+' <span style="color:var(--mt);font-size:10px">'+(_techOpen[r.sym]?'▾':'▸')+'</span></td>';
     TECH_TFS.forEach(function(tf){
       var t=_tech[tf[0]]&&_tech[tf[0]][r.sym], s=techScore(t);
@@ -8185,35 +8265,38 @@ window.addEventListener('resize',function(){if(_tmRows&&document.getElementById(
    watchlist pairs, plus the real ICE DXY. Overview / Performance / Technicals,
    the same three views as the screenshot. */
 /* ══════════════════════════════════════
-   v36 — CURRENCY STRENGTH METER + "WHO'S REALLY MOVING"  (30 Nov chat)
-   Trigger: GBP looked strong on the charts, but measured moves showed it only up
-   against AUD/NZD/CHF/CAD — the real story was those four being weak. The meter
-   ranks all eight currencies from the 28 live pairs the site already fetches
-   (no AI, no extra cost) and says how BROAD each move is: "up vs 6 of 7" is a
-   currency move; "up vs 2 of 7" is one or two pairs.
-   Windows: 1h (worker 12.7 t1h) · 4h (t4h) · since the rollover (chg) · week (tw).
+   CURRENCY STRENGTH  (v36 meter → v37 grid, strip, pair check, strength lines)
+   v36 (30 Nov chat): rank all eight from the 28 live pairs, with breadth "up vs N of 7".
+   v37 (2 Dec, John): one GRID — every timeframe at once, tap a heading to rank by it,
+   a plain "Read" per currency; the Trends strip on ONE line with the timeframe in a
+   dropdown; a PAIR CHECK that does the subtraction (CAD/JPY ≈ CAD bar − JPY bar — John
+   read a shorter CAD bar on "since 8am" as CAD falling while CAD/JPY rose); and
+   STRENGTH LINES — each currency's path over the last 24h (worker 12.8 ?series=1) with
+   a play button that walks the ranking forward in time. No AI anywhere.
 ══════════════════════════════════════ */
 var SM_CCYS=['USD','EUR','GBP','JPY','CHF','CAD','AUD','NZD'];
-var SM_WINS={h1:{k:'t1h',lbl:'Last 1h'},h4:{k:'t4h',lbl:'Last 4h'},day:{k:'chg',lbl:'Since rollover'},wk:{k:'tw',lbl:'This week'}};
+var SM_WINS={h1:{k:'t1h',lbl:'Last 1h',sh:'1h'},h4:{k:'t4h',lbl:'Last 4h',sh:'4h'},day:{k:'chg',lbl:'Since rollover',sh:'Since 8am'},wk:{k:'tw',lbl:'This week',sh:'Week'}};
+var SM_ORDER=['h1','h4','day','wk'];
 var _smLast=null;
-function smWin(){ var v=LS.get('fh_sm_win'); return SM_WINS[v]?v:'day'; }
+function smWin(){ var v=LS.get('fh_sm_win'); return SM_WINS[v]?v:'h4'; }
 function smSetWin(w){ LS.set('fh_sm_win',w); smPaintAll(); }
 function smWinLabel(w){ return w==='day'?'Since '+rolloverLabel():SM_WINS[w].lbl; }
-/* Per currency: mean % move across its seven pairs (signed so + = that currency
-   gained), and how many of the seven it is up / down against (±0.02% dead band). */
+function smWinShort(w){ return w==='day'?'Since '+fmtHM(rolloverLocalMin()):SM_WINS[w].sh; }
 function smCompute(q,w){
   var key=SM_WINS[w].k, res={}, have=0;
-  SM_CCYS.forEach(function(c){res[c]={c:c,sum:0,n:0,up:0,dn:0,pairs:[]};});
+  SM_CCYS.forEach(function(c){res[c]={c:c,sum:0,n:0,up:0,dn:0};});
   FH_PAIRS.forEach(function(p){
     var d=q&&q[p]; if(!d||d[key]==null||!isFinite(d[key])) return;
     var a=p.slice(0,3),b=p.slice(3,6),v=+d[key]; have++;
     [[a,v],[b,-v]].forEach(function(x){ var r=res[x[0]]; if(!r) return; r.sum+=x[1]; r.n++;
-      if(x[1]>0.02) r.up++; else if(x[1]<-0.02) r.dn++; r.pairs.push({p:p,v:x[1],raw:v}); });
+      if(x[1]>0.02) r.up++; else if(x[1]<-0.02) r.dn++; });
   });
   var list=SM_CCYS.map(function(c){var r=res[c]; r.s=r.n?r.sum/r.n:null; return r;}).filter(function(r){return r.s!=null;});
   list.sort(function(x,y){return y.s-x.s;});
   return {list:list,have:have,by:res};
 }
+/* +1 broadly strong · −1 broadly weak · 0 neither (needs 5 of 7 to count as broad) */
+function smSign(r){ if(!r||r.s==null) return null; if(r.s>0.02&&r.up>=5) return 1; if(r.s<-0.02&&r.dn>=5) return -1; return 0; }
 function smTag(r){
   var n=r.n||7;
   if(r.up>=n-1&&r.up>=5) return {t:'strong across the board',c:'up'};
@@ -8222,8 +8305,19 @@ function smTag(r){
   if(r.dn>=n-2&&r.s<0) return {t:'broadly soft',c:'dn'};
   return {t:'mixed',c:'flat'};
 }
-/* Which side of a pair is doing the moving: compare the two currencies' own
-   scores. A pair can rise because the base is strong OR because the quote is weak. */
+/* The "Read" column: the short view (4h, else 1h) against the long view (week, else since 8am). */
+function smRead(sg){
+  var S=sg.h4||sg.h1||0, L=sg.wk||sg.day||0;
+  if(S===1&&L===1) return {t:'strong on every timeframe',c:'up'};
+  if(S===-1&&L===-1) return {t:'weak on every timeframe',c:'dn'};
+  if(L===1&&S===-1) return {t:'dip in a strong week',c:'flat'};
+  if(L===-1&&S===1) return {t:'bounce in a weak week',c:'flat'};
+  if(S===1) return {t:'strong now, week flat',c:'up'};
+  if(S===-1) return {t:'weak now, week flat',c:'dn'};
+  if(L===1) return {t:'strong week, pausing',c:'up'};
+  if(L===-1) return {t:'weak week, pausing',c:'dn'};
+  return {t:'mixed',c:'flat'};
+}
 function smDriver(p,by){
   var a=p.slice(0,3),b=p.slice(3,6),A=by[a]&&by[a].s,B=by[b]&&by[b].s;
   if(A==null||B==null) return '';
@@ -8234,63 +8328,172 @@ function smDriver(p,by){
   return word(a,A)+' and '+word(b,B);
 }
 function smPips(p,pct,q){ var d=q[p]; if(!d||d.p==null) return null; return Math.round(pct/100*d.p/fhPipOf(p)); }
-function smTabs(cls){
-  var w=smWin();
-  return Object.keys(SM_WINS).map(function(k){return '<button class="sm-wt'+(k===w?' on':'')+'" onclick="smSetWin(\''+k+'\')">'+esc(smWinLabel(k))+'</button>';}).join('');
+function smFmt(v){ return (v>=0?'+':'−')+Math.abs(v).toFixed(2)+'%'; }
+function smCcyLbl(c,sz){ return '<span class="sm-k" style="color:'+ccyCol(c)+(sz?';font-size:'+sz+'px':'')+'">'+c+'</span>'; }
+function smSortWin(){ var v=LS.get('fh_sm_sort'); return SM_WINS[v]?v:smWin(); }
+function smSetSort(w){ LS.set('fh_sm_sort',w); LS.set('fh_sm_win',w); smPaintAll(); }
+function smPair(){ var v=LS.get('fh_sm_pair'); return FH_PAIRS.indexOf(v)>-1?v:''; }
+function smSetPair(p){ LS.set('fh_sm_pair',p||''); smPaintAll(); smLinesPaint(); }
+function smGrid(q){
+  var R={}; SM_ORDER.forEach(function(w){ R[w]=smCompute(q,w); });
+  var sw=smSortWin(); if(!R[sw].list.length) sw=R.h4.list.length?'h4':'day';
+  var order=R[sw].list.map(function(x){return x.c;});
+  if(!order.length) return '<div class="meta">No live prices yet — tap Refresh.</div>';
+  var h='<div class="sm-grid"><div></div>'+SM_ORDER.map(function(w){
+      var none=!R[w].list.length;
+      return '<button class="sm-hd'+(w===sw?' on':'')+'" onclick="smSetSort(\''+w+'\')" title="Rank by '+esc(smWinLabel(w))+(none?' — not available yet':'')+'">'+esc(smWinShort(w))+(w===sw?' ▼':'')+'</button>';
+    }).join('')+'<div class="sm-hd rd">Read</div>';
+  order.forEach(function(c){
+    var sg={};
+    h+='<div class="sm-cc">'+smCcyLbl(c)+'</div>';
+    SM_ORDER.forEach(function(w){
+      var r=R[w].by[c]; if(!R[w].list.length||!r||r.s==null){ sg[w]=null; h+='<div class="sm-cell na" title="'+(w==='h1'?'1h needs the updated price service':'no data')+'">—</div>'; return; }
+      var s=smSign(r); sg[w]=s;
+      var b=r.s>=0?r.up:r.dn;
+      h+='<div class="sm-cell '+(s===1?'up':s===-1?'dn':'fl')+'" title="'+esc(c+' '+smWinLabel(w)+': up vs '+r.up+', down vs '+r.dn+' of '+r.n+' — '+smTag(r).t)+'"><b>'+smFmt(r.s)+'</b> <i>'+(r.s>=0?'▲':'▼')+b+'</i></div>';
+    });
+    var rd=smRead(sg);
+    h+='<div class="sm-rd '+rd.c+'">'+rd.t+'</div>';
+  });
+  h+='</div><div class="meta" style="margin-top:6px">Green = strong, red = weak, grey = fewer than 5 of its 7 pairs agree. Tap a heading to rank by that timeframe. ▲6 = up against 6 of its 7 pairs.</div>';
+  return h;
+}
+/* Pair check — does the subtraction for one pair, every timeframe, and shows the pair's own move. */
+function smPairCheck(q){
+  var p=smPair();
+  var opts='<option value="">Pick a pair…</option>'+FH_PAIRS.map(function(x){return '<option value="'+x+'"'+(x===p?' selected':'')+'>'+slashPair(x)+'</option>';}).join('');
+  var h='<div class="sm-pc"><div class="sm-pch"><span class="cl" style="margin:0">Pair check</span><select class="iq-sel" style="width:130px" onchange="smSetPair(this.value)">'+opts+'</select><span class="meta" style="margin:0">A pair moves with the <b>gap</b> between its two currencies, not with either bar on its own.</span></div>';
+  if(!p) return h+'</div>';
+  var a=p.slice(0,3),b=p.slice(3,6),d=q[p]||{};
+  h+='<div class="sm-pcg"><div></div><div class="sm-hd">'+smCcyLbl(a,13)+'</div><div class="sm-hd">'+smCcyLbl(b,13)+'</div><div class="sm-hd">Gap → '+pairSpan(p)+'</div><div class="sm-hd">Actual '+slashPair(p)+'</div>';
+  SM_ORDER.forEach(function(w){
+    var R=smCompute(q,w), A=R.by[a]&&R.by[a].s, B=R.by[b]&&R.by[b].s, act=d[SM_WINS[w].k];
+    h+='<div class="sm-hd" style="text-align:left">'+esc(smWinShort(w))+'</div>';
+    if(A==null||B==null){ h+='<div class="sm-cell na">—</div><div class="sm-cell na">—</div><div class="sm-cell na">—</div><div class="sm-cell na">—</div>'; return; }
+    var g=A-B, gp=smPips(p,g,q), ap=act!=null?smPips(p,act,q):null;
+    h+='<div class="sm-cell '+(A>=0?'up':'dn')+'"><b>'+smFmt(A)+'</b></div><div class="sm-cell '+(B>=0?'up':'dn')+'"><b>'+smFmt(B)+'</b></div>'
+      +'<div class="sm-cell '+(g>=0?'up':'dn')+'"><b>'+smFmt(g)+'</b> <i>'+(gp!=null?'≈'+(gp>0?'+':'')+gp+'p ':'')+(g>=0?'▲ up':'▼ down')+'</i></div>'
+      +'<div class="sm-cell fl"><b>'+(act!=null?smFmt(+act):'—')+'</b> <i>'+(ap!=null?(ap>0?'+':'')+ap+'p':'')+'</i></div>';
+  });
+  h+='</div><div class="meta" style="margin-top:4px">If '+a+' is above '+b+' on a timeframe, '+slashPair(p)+' rose over it — even when both bars are falling or both are rising. Gap and actual differ a little because each bar is an average of seven pairs.</div></div>';
+  return h;
 }
 function smFull(q){
-  var w=smWin(), r=smCompute(q,w);
-  if(!r.list.length) return '<div class="meta">'+(w==='h1'?'The 1-hour window needs the updated price service (worker 12.7) — pick another window for now.':'No live prices for this window yet — tap Refresh.')+'</div>';
-  var max=Math.max.apply(null,r.list.map(function(x){return Math.abs(x.s);}))||0.01;
-  var h='<div class="sm-tabs">'+smTabs()+'</div><div class="sm-bars">';
-  r.list.forEach(function(x){
-    var tg=smTag(x), pct=Math.min(100,Math.abs(x.s)/max*100), col=ccyCol(x.c);
-    h+='<div class="sm-row"><span class="sm-c" style="color:'+col+'">'+x.c+'</span>'
-      +'<div class="sm-track"><div class="sm-mid"></div><div class="sm-bar '+(x.s>=0?'pos':'neg')+'" style="width:'+(pct/2).toFixed(1)+'%;'+(x.s>=0?'left:50%':'right:50%')+'"></div></div>'
-      +'<span class="sm-v '+(x.s>=0?'iq-up':'iq-dn')+'">'+(x.s>=0?'+':'')+x.s.toFixed(2)+'%</span>'
-      +'<span class="sm-b">up vs <b>'+x.up+'</b> · down vs <b>'+x.dn+'</b> of '+x.n+'</span>'
-      +'<span class="sm-tag '+tg.c+'">'+tg.t+'</span></div>';
-  });
-  h+='</div>';
-  // Who's really moving — the biggest pair moves in this window, and which side drove each
-  var key=SM_WINS[w].k, mv=FH_PAIRS.filter(function(p){return q[p]&&q[p][key]!=null;}).map(function(p){return {p:p,v:+q[p][key]};})
+  var h=smGrid(q)+smPairCheck(q);
+  var w=smSortWin(), r=smCompute(q,w), key=SM_WINS[w].k;
+  var mv=FH_PAIRS.filter(function(p){return q[p]&&q[p][key]!=null;}).map(function(p){return {p:p,v:+q[p][key]};})
     .sort(function(a,b){return Math.abs(b.v)-Math.abs(a.v);}).slice(0,6);
-  if(mv.length){
+  if(mv.length&&r.list.length){
     h+='<div class="cl" style="margin:14px 0 6px">Who\'s really moving · biggest pair moves '+esc(smWinLabel(w).toLowerCase())+'</div><div class="sm-who">';
     mv.forEach(function(m){ var pp=smPips(m.p,m.v,q);
-      h+='<div>'+pairSpan(m.p)+' <b class="'+(m.v>=0?'iq-up':'iq-dn')+'">'+(pp!=null?(pp>0?'+':'')+pp+'p':(m.v>0?'+':'')+m.v.toFixed(2)+'%')+'</b> <span class="meta" style="margin:0">— '+colorizeCcy(esc(smDriver(m.p,r.by)))+'</span></div>'; });
+      h+='<div>'+pairSpan(m.p)+' <b class="'+(m.v>=0?'iq-up':'iq-dn')+'">'+(pp!=null?(pp>0?'+':'')+pp+'p':smFmt(m.v))+'</b> <span class="meta" style="margin:0">— '+colorizeCcy(esc(smDriver(m.p,r.by)))+'</span></div>'; });
     h+='</div>';
+    var top=r.list[0],bot=r.list[r.list.length-1];
+    if(top&&bot&&top.c!==bot.c){
+      var pr=FH_PAIRS.indexOf(top.c+bot.c)>-1?top.c+bot.c:bot.c+top.c;
+      h+='<div class="meta" style="margin-top:10px">Widest gap ('+esc(smWinLabel(w).toLowerCase())+'): '+pairSpan(pr)+' — '+colorizeCcy(esc(top.c+' '+smTag(top).t+', '+bot.c+' '+smTag(bot).t))+'. A gap only means something if both ends are broad (6–7 of 7).</div>';
+    }
   }
-  var top=r.list[0],bot=r.list[r.list.length-1];
-  if(top&&bot&&top.c!==bot.c){
-    var pr=FH_PAIRS.indexOf(top.c+bot.c)>-1?top.c+bot.c:bot.c+top.c;
-    h+='<div class="meta" style="margin-top:10px">Widest gap right now: '+pairSpan(pr)+' — '+colorizeCcy(esc(top.c+' '+smTag(top).t+', '+bot.c+' '+smTag(bot).t))+'. A gap only means something if both ends are broad (6–7 of 7).</div>';
-  }
-  h+='<div class="meta" style="margin-top:6px">Each currency = the average % move of its seven watchlist pairs over the window; "up vs 6 of 7" counts pairs it gained on (moves under 0.02% count as flat). Live Yahoo prices'+(_smLast?' · '+esc(fhClock(_smLast.at)):'')+' · no AI.</div>';
+  h+='<div class="meta" style="margin-top:6px">Each currency = the average % move of its seven watchlist pairs over the window. Live Yahoo prices'+(_smLast?' · '+esc(fhClock(_smLast.at)):'')+' · no AI.</div>';
   return h;
 }
 function smStrip(q){
   var w=smWin(), r=smCompute(q,w);
-  var h='<div class="sm-strip"><span class="sm-sl">Strength · '+esc(smWinLabel(w))+'</span>';
-  if(!r.list.length) h+='<span class="meta" style="margin:0">'+(w==='h1'?'1h needs worker 12.7':'no data')+'</span>';
-  r.list.forEach(function(x){ var col=ccyCol(x.c);
-    h+='<span class="sm-chip" title="'+esc(x.c+': up vs '+x.up+', down vs '+x.dn+' of '+x.n+' — '+smTag(x).t)+'" style="border-color:'+col+'55"><b style="color:'+col+'">'+x.c+'</b> <span class="'+(x.s>=0?'iq-up':'iq-dn')+'">'+(x.s>=0?'+':'')+x.s.toFixed(2)+'%</span> <i>'+(x.s>=0?'▲'+x.up:'▼'+x.dn)+'</i></span>'; });
-  h+='<span class="sm-wsel">'+smTabs()+'</span></div>';
+  var h='<div class="sm-strip">';
+  if(!r.list.length) h+='<div class="meta" style="grid-column:1 / 9;margin:0;align-self:center">'+(w==='h1'?'The 1h view needs the updated price service — pick another timeframe.':'No live prices yet.')+'</div>';
+  r.list.forEach(function(x){ var s=smSign(x);
+    h+='<button class="sm-tile '+(s===1?'up':s===-1?'dn':'fl')+(_trendCcy===x.c?' on':'')+'" onclick="setTrendCcy(_trendCcy===\''+x.c+'\'?\'\':\''+x.c+'\');smPaintAll()" title="'+esc(x.c+': up vs '+x.up+', down vs '+x.dn+' of '+x.n+' — '+smTag(x).t+'. Tap to filter the table to '+x.c+'.')+'">'
+      +smCcyLbl(x.c)+'<b>'+smFmt(x.s)+'</b><i>'+(x.s>=0?'▲':'▼')+(x.s>=0?x.up:x.dn)+' of 7</i></button>'; });
+  h+='<select class="sm-sel" onchange="smSetWin(this.value)" title="Strength timeframe">'+SM_ORDER.map(function(k){return '<option value="'+k+'"'+(k===w?' selected':'')+'>'+esc(smWinLabel(k))+'</option>';}).join('')+'</select></div>';
   return h;
 }
 function smPaintAll(){
   if(!_smLast) return;
   var f=document.getElementById('sm-full'), s=document.getElementById('sm-strip');
-  try{ if(f) f.innerHTML=smFull(_smLast.q); }catch(e){ if(f) f.innerHTML='<div class="eb">Strength meter error: '+esc(e.message)+'</div>'; }
+  try{ if(f) f.innerHTML=smFull(_smLast.q); }catch(e){ if(f) f.innerHTML='<div class="eb">Strength error: '+esc(e.message)+'</div>'; }
   try{ if(s) s.innerHTML=smStrip(_smLast.q); }catch(e){}
 }
 async function smLoad(force){
   var f=document.getElementById('sm-full');
-  if(!force&&_smLast&&Date.now()-_smLast.at<QUOTE_TTL){ smPaintAll(); return; }
+  if(!force&&_smLast&&Date.now()-_smLast.at<QUOTE_TTL){ smPaintAll(); if(!_smSer) smLinesLoad(false); return; }
   if(force) FH_PAIRS.forEach(function(p){delete _quoteCache[p];});
   if(f&&!_smLast) f.innerHTML='<div class="ld" style="padding:12px"><div class="sp"></div>Measuring all 28 pairs…</div>';
   try{ var q=await liveQuotes(FH_PAIRS); _smLast={q:q,at:Date.now()}; smPaintAll(); }
   catch(e){ if(f) f.innerHTML='<div class="eb">Live prices unavailable — '+esc(e.message||'try Refresh')+'</div>'; }
+  smLinesLoad(force);
+}
+/* ── STRENGTH LINES (worker 12.8 /price?series=1) ─────────────────── */
+var _smSer=null,_smSerAt=0,_smPlay=null,_smCur=null;
+function smLinesRange(){ var v=LS.get('fh_sm_rng'); return ['24h','day','4h'].indexOf(v)>-1?v:'24h'; }
+function smSetRange(v){ LS.set('fh_sm_rng',v); _smCur=null; smLinesPaint(); }
+async function smLinesLoad(force){
+  var el=document.getElementById('sm-lines'); if(!el) return;
+  if(!force&&_smSer&&Date.now()-_smSerAt<10*60000){ smLinesPaint(); return; }
+  el.innerHTML='<div class="ld" style="padding:12px"><div class="sp"></div>Loading the last 24 hours…</div>';
+  var chunks=[]; for(var i=0;i<FH_PAIRS.length;i+=10) chunks.push(FH_PAIRS.slice(i,i+10));
+  var ser={};
+  await Promise.all(chunks.map(function(ch){
+    return fetch(PRICE_URL+'?series=1&pairs='+encodeURIComponent(ch.join(','))+'&_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();})
+      .then(function(d){ var qs=(d&&d.quotes)||{}; Object.keys(qs).forEach(function(k){ if(qs[k]&&qs[k].ser) ser[k]=qs[k].ser; }); }).catch(function(){});
+  }));
+  if(!Object.keys(ser).length){ el.innerHTML='<div class="meta">Strength lines need the updated price service (worker 12.8).</div>'; return; }
+  _smSer=ser; _smSerAt=Date.now(); smLinesPaint();
+}
+/* Each currency's path: average across its pairs of the % change since the window start. */
+function smLinesCompute(){
+  var any=_smSer[Object.keys(_smSer)[0]], n=any.c.length, t0=any.t0, step=any.step;
+  var rng=smLinesRange(), from=0;
+  if(rng==='4h') from=Math.max(0,n-17);
+  else if(rng==='day'){ var ro=Date.now()-((fhMinutesOfDay()-rolloverLocalMin()+1440)%1440)*60000; from=Math.max(0,Math.min(n-2,Math.ceil((ro/1000-t0)/step))); }
+  var lines={}; SM_CCYS.forEach(function(c){ lines[c]=[]; });
+  for(var i=from;i<n;i++){
+    var acc={}; SM_CCYS.forEach(function(c){acc[c]={s:0,k:0};});
+    FH_PAIRS.forEach(function(p){ var s=_smSer[p]; if(!s) return; var b=s.c[from],v=s.c[i]; if(b==null||v==null) return;
+      var pc=(v/b-1)*100; acc[p.slice(0,3)].s+=pc; acc[p.slice(0,3)].k++; acc[p.slice(3,6)].s-=pc; acc[p.slice(3,6)].k++; });
+    SM_CCYS.forEach(function(c){ lines[c].push(acc[c].k?acc[c].s/acc[c].k:null); });
+  }
+  return {lines:lines,t:function(i){return (t0+(from+i)*step)*1000;},len:n-from};
+}
+function smLinesPaint(){
+  var el=document.getElementById('sm-lines'); if(!el||!_smSer) return;
+  var L=smLinesCompute(), n=L.len; if(n<2){ el.innerHTML='<div class="meta">Not enough data in this window yet.</div>'; return; }
+  var cur=_smCur==null?n-1:Math.min(_smCur,n-1), pair=smPair(), hi=pair?[pair.slice(0,3),pair.slice(3,6)]:null;
+  var W=640,H=230,pl=54,pr=46,pt=10,pb=22, vals=[];
+  SM_CCYS.forEach(function(c){ L.lines[c].forEach(function(v){ if(v!=null) vals.push(v); }); });
+  var mx=Math.max(0.05,Math.max.apply(null,vals.map(Math.abs)))*1.08;
+  var X=function(i){return pl+i/(n-1)*(W-pl-pr);}, Y=function(v){return pt+(1-(v+mx)/(2*mx))*(H-pt-pb);};
+  var svg='<svg viewBox="0 0 '+W+' '+H+'" class="sm-svg" onmousemove="smLinesHover(event,'+n+')" onclick="smLinesHover(event,'+n+')">';
+  [mx*0.5,0,-mx*0.5].forEach(function(g){ svg+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(g).toFixed(1)+'" y2="'+Y(g).toFixed(1)+'" stroke="var(--bd'+(g===0?'2':'')+')" stroke-width="1"'+(g===0?'':' stroke-dasharray="3 4"')+'/><text x="'+(pl-6)+'" y="'+(Y(g)+4).toFixed(1)+'" text-anchor="end" class="sm-ax">'+(g>0?'+':'')+g.toFixed(2)+'%</text>'; });
+  for(var i=0;i<n;i+=Math.max(1,Math.round((n-1)/6))){ svg+='<text x="'+X(i).toFixed(1)+'" y="'+(H-6)+'" text-anchor="middle" class="sm-ax">'+esc(fhTime(L.t(i)))+'</text>'; }
+  var order=SM_CCYS.slice().sort(function(a,b){ var ha=hi&&hi.indexOf(a)>-1?1:0, hb=hi&&hi.indexOf(b)>-1?1:0; return ha-hb; });
+  order.forEach(function(c){
+    var pts=[]; L.lines[c].forEach(function(v,i){ if(v!=null&&i<=cur) pts.push(X(i).toFixed(1)+','+Y(v).toFixed(1)); });
+    var on=!hi||hi.indexOf(c)>-1;
+    svg+='<polyline points="'+pts.join(' ')+'" fill="none" stroke="'+ccyCol(c)+'" stroke-width="'+(hi&&on?3:2)+'" stroke-linejoin="round" opacity="'+(on?1:0.18)+'"/>';
+    var lv=L.lines[c][cur]; if(lv!=null) svg+='<text x="'+(X(cur)+4).toFixed(1)+'" y="'+(Y(lv)+4).toFixed(1)+'" class="sm-lbl" fill="'+ccyCol(c)+'" opacity="'+(on?1:0.3)+'">'+c+'</text>';
+  });
+  if(hi){ var A=L.lines[hi[0]][cur],B=L.lines[hi[1]][cur]; if(A!=null&&B!=null) svg+='<line x1="'+X(cur).toFixed(1)+'" x2="'+X(cur).toFixed(1)+'" y1="'+Y(A).toFixed(1)+'" y2="'+Y(B).toFixed(1)+'" stroke="var(--tx)" stroke-width="2" stroke-dasharray="2 3"/>'; }
+  svg+='<line x1="'+X(cur).toFixed(1)+'" x2="'+X(cur).toFixed(1)+'" y1="'+pt+'" y2="'+(H-pb)+'" stroke="var(--mt)" stroke-width="1" opacity=".5"/></svg>';
+  var rank=SM_CCYS.filter(function(c){return L.lines[c][cur]!=null;}).sort(function(a,b){return L.lines[b][cur]-L.lines[a][cur];});
+  var side='<div class="sm-rank"><div class="meta" style="margin:0 0 4px">'+esc(fhTime(L.t(cur)))+(cur===n-1?' · now':'')+'</div>'+rank.map(function(c,i){ var v=L.lines[c][cur], on=!hi||hi.indexOf(c)>-1; return '<div style="opacity:'+(on?1:0.35)+'"><span class="sm-rn">'+(i+1)+'</span>'+smCcyLbl(c,13)+' <b class="'+(v>=0?'iq-up':'iq-dn')+'">'+smFmt(v)+'</b></div>'; }).join('');
+  if(hi){ var A2=L.lines[hi[0]][cur],B2=L.lines[hi[1]][cur]; if(A2!=null&&B2!=null) side+='<div class="meta" style="margin-top:6px">'+pairSpan(pair)+' gap '+smFmt(A2-B2)+' — '+(A2>=B2?hi[0]+' above '+hi[1]+' → pair up':hi[0]+' below '+hi[1]+' → pair down')+' since the window start</div>'; }
+  side+='</div>';
+  var rng=smLinesRange();
+  var ctl='<div class="sm-lc"><button class="sb" style="margin:0;padding:6px 14px;font-size:12px" onclick="smLinesPlay()">'+(_smPlay?'❚❚ Pause':'▶ Play')+'</button>'
+    +['24h','day','4h'].map(function(k){return '<button class="sm-wt'+(k===rng?' on':'')+'" onclick="smSetRange(\''+k+'\')">'+(k==='24h'?'Last 24h':k==='day'?'Since '+fmtHM(rolloverLocalMin()):'Last 4h')+'</button>';}).join('')
+    +'<span class="meta" style="margin:0 0 0 auto">'+(pair?'Highlighting '+slashPair(pair)+' — change it in Pair check above':'Pick a pair in Pair check to highlight its two lines')+'</span></div>';
+  el.innerHTML=ctl+'<div class="sm-lw">'+svg+side+'</div><div class="meta" style="margin-top:4px">Every line starts at 0 at the left edge, so you see who gained and who lost from that moment. The gap between two lines is the pair\'s own move. 15-minute steps · hover or tap the chart to look back in time.</div>';
+}
+function smLinesHover(ev,n){
+  if(_smPlay) return;
+  var r=ev.currentTarget.getBoundingClientRect(), x=(ev.clientX-r.left)/r.width*640;
+  var i=Math.round((x-54)/(640-100)*(n-1)); _smCur=Math.max(1,Math.min(n-1,i)); smLinesPaint();
+}
+function smLinesPlay(){
+  if(_smPlay){ clearInterval(_smPlay); _smPlay=null; smLinesPaint(); return; }
+  var n=smLinesCompute().len; _smCur=1;
+  _smPlay=setInterval(function(){ _smCur++; if(_smCur>=n-1){ _smCur=null; clearInterval(_smPlay); _smPlay=null; } smLinesPaint(); },Math.max(60,Math.round(9000/n)));
+  smLinesPaint();
 }
 var STRENGTH_URL=WU.replace(/\/api$/,'')+'/strength';
 var _idx=null,_idxAt=0,_idxView='overview',_idxSort={col:'name',dir:1},_idxLoading=false;
@@ -8357,11 +8560,11 @@ function renderIdx(){
   });
   function arr(col){if(_idxSort.col!==col)return '<span style="opacity:0.3;font-size:9px"> ⇅</span>';return '<span style="font-size:9px"> '+(_idxSort.dir===1?'▲':'▼')+'</span>';}
   var cols;
-  if(_idxView==='overview') cols=[['level','Level'],['d1','Chg 1D'],['w1','Chg 1W'],['lo','20d low'],['hi','20d high'],['rating','Tech rating · daily'],['spark','60 days']];
+  if(_idxView==='overview') cols=[['level','Level'],['d1','Chg 1D'],['w1','Chg 1W'],['lo','20d low'],['hi','20d high'],['rating','Tech rating · daily'],['spark','Trend']];
   else if(_idxView==='performance') cols=[['d1','1D'],['w1','1W'],['m1','1M'],['m3','3M'],['m6','6M'],['ytd','YTD'],['y1','1Y'],['vol','Volatility']];
   else cols=[['rating','Tech rating'],['ma','MA rating'],['osc','Osc rating'],['rsi','RSI 14'],['mom','Mom 10'],['cci','CCI 20'],['stoch','Stoch K/D'],['macd','MACD'],['st','S.Trend · daily']];
   var h='<table class="idx-table"><thead><tr><th onclick="sortIdx(\'name\')">Index'+arr('name')+'</th>';
-  cols.forEach(function(c){h+='<th onclick="sortIdx(\''+c[0]+'\')">'+c[1]+(c[0]==='spark'?'':arr(c[0]))+'</th>';});
+  cols.forEach(function(c){ if(c[0]==='spark'){ var sr=idxSparkRng(); h+='<th style="cursor:default">Trend<span class="idx-rng">'+['1W','1M','3M','1Y'].map(function(k){return '<button class="'+(k===sr?'on':'')+'" onclick="event.stopPropagation();idxSetSparkRng(\''+k+'\')">'+k+'</button>';}).join('')+'</span></th>'; return; } h+='<th onclick="sortIdx(\''+c[0]+'\')">'+c[1]+arr(c[0])+'</th>';});
   h+='</tr></thead><tbody>';
   rows.forEach(function(r){
     var col=ccyCol(r.ccy);
@@ -8373,7 +8576,7 @@ function renderIdx(){
       else if(k==='rating') v=ratingCell(r.rating.label,r.rating.all);
       else if(k==='ma') v=ratingCell(r.rating.maLabel,r.rating.ma);
       else if(k==='osc') v=ratingCell(r.rating.oscLabel,r.rating.osc);
-      else if(k==='spark') v=sparkSvg(r.spark,col);
+      else if(k==='spark'){ var ns={'1W':6,'1M':22,'3M':64,'1Y':9999}[idxSparkRng()], sp=r.spark?r.spark.slice(-ns):null, ch=sp&&sp.length>1?pctOf2(sp[sp.length-1],sp[0]):null; v=sparkSvg(sp,col)+(ch!=null?'<div class="idx-sub" style="text-align:right">'+(ch>0?'+':'')+ch.toFixed(2)+'%</div>':''); }
       else if(k==='vol') v=r.vol==null?'—':r.vol.toFixed(2)+'%';
       else if(k==='rsi') v=r.rsi==null?'—':'<span class="'+(r.rsi>70?'hm-neg':r.rsi<30?'hm-pos':'')+'">'+r.rsi.toFixed(1)+'</span>';
       else if(k==='mom') v=r.mom==null?'—':'<span class="'+(r.mom>0?'hm-pos':r.mom<0?'hm-neg':'')+'">'+(r.mom>0?'+':'')+r.mom.toFixed(3)+'</span>';
@@ -8389,6 +8592,10 @@ function renderIdx(){
   h+='</tbody></table>';
   body.innerHTML=h;
 }
+/* v37 — 2 Dec (John): the trend line's span is switchable — 1W · 1M · 3M · 1Y of daily closes
+   (worker 12.8 sends a year; an older cached answer has 60 days, so 1Y then shows those). */
+function idxSparkRng(){ var v=LS.get('fh_idx_spark'); return ['1W','1M','3M','1Y'].indexOf(v)>-1?v:'3M'; }
+function idxSetSparkRng(v){ LS.set('fh_idx_spark',v); renderIdx(); }
 function pctOf2(a,b){return (b==null||!b)?null:Number(((a-b)/b*100).toFixed(2));}
 
 /* ══ v26 — DO THE MEASURES AGREE? (Amendments 20 items 4 + 13.1) ══
@@ -9174,7 +9381,7 @@ function renderPlan(){
   var h='<div class="cl">Step '+s.n+' — '+s.t+'</div><div class="cb" style="margin-bottom:6px">'+s.desc+'</div>';
   h+=s.rules.map(function(ru){return '<div class="pl-rule"><label><input type="checkbox" id="plr-'+ru.k+'" '+(R[ru.k]?'checked':'')+' onchange="planRuleChange()"><span>'+ru.txt+'</span></label>'
     +(ru.num?'<input type="number" id="plr-'+ru.num+'" value="'+R[ru.num]+'" step="'+ru.step+'" onchange="planRuleChange()"><span class="unit">'+ru.unit+'</span>':'')
-    +'<span class="src">from '+ru.src+'</span></div>';}).join('');
+    +(PLAN_SRC_KEY[ru.src]?'<button class="src" onclick="planSrcGo(\''+ru.src+'\')" title="Open '+ru.src+' — a Back to Plan button brings you back">from '+ru.src+' ↗</button>':'<span class="src">from '+ru.src+'</span>')+'</div>';}).join('');
   if(_planOpen===0&&r.notes.length) h+='<div class="meta" style="margin-top:8px">'+r.notes.map(esc).join(' ')+'</div>';
   if(_planOpen===2){
     var tc=r.trendCnt||{};
