@@ -41,7 +41,7 @@
        Cache API which is per-colo) and backs off when Forex Factory rate-limits.
    Bindings required: ANTHROPIC_API_KEY (secret), FH_APP_KEY (secret), FH_KV (KV).  */
 
-const WORKER_VERSION = "12.9.1";   // 4 Dec 2026 — GET /linked: linked-events history (claims/ADP/JOLTS → NFP, jobs reports, PPI → CPI) with actual vs forecast and measured moves
+const WORKER_VERSION = "12.9.2";   // 5 Dec 2026 — GET /news for FxHub Trader 2.13 News mode (cTrader). 12.9.1:   // 4 Dec 2026 — GET /linked: linked-events history (claims/ADP/JOLTS → NFP, jobs reports, PPI → CPI) with actual vs forecast and measured moves
 // prev: "12.7";   // 1 Dec 2026 — /price adds t1h (last-hour move) for the v36 strength meter; same Yahoo calls, no extra cost
 // prev: "12.6";   // 18 Nov 2026 — /price adds t24 (rolling last-24h move) for the top-down scanner; same Yahoo calls, no extra cost
 const SETUPS_CACHE_S = 60;
@@ -870,6 +870,37 @@ const WORKER_DEFAULT = {
         } catch (e) { missing.push(p); }
       }));
       return J({ at: at, atAest: aestStamp(at), moves: out, missing: missing, src: "yahoo 5m", ts: new Date().toISOString() });
+    }
+
+    /* ── 12.9.2 (5 Dec 2026) — NEWS TIMES FOR THE BOTS: GET /news?ccy=AUD,USD&h=36
+       FxHub Trader 2.13 News mode needs high-impact release times; cTrader has no calendar,
+       so the cBot reads this (MT5 uses its own calendar). Plain text, one line per release:
+       "<unix seconds>|<CCY>|<title>". High = TradingView importance 1, plus the key Medium
+       releases (jobs, claims, CPI, GDP, rates, retail sales) the site already treats as High. */
+    if (url.pathname === "/news" && req.method === "GET") {
+      const want = String(url.searchParams.get("ccy") || "").toUpperCase().split(",").map(function (c) { return c.replace(/[^A-Z]/g, "").slice(0, 3); }).filter(function (c) { return c.length === 3; }).slice(0, 4);
+      const hrs = Math.min(72, Math.max(1, Number(url.searchParams.get("h") || 36) || 36));
+      const CC = { USD: ["US"], EUR: ["EU", "DE", "FR", "IT", "ES"], GBP: ["GB"], JPY: ["JP"], AUD: ["AU"], NZD: ["NZ"], CAD: ["CA"], CHF: ["CH"] };
+      const countries = [];
+      (want.length ? want : Object.keys(CC)).forEach(function (c) { (CC[c] || []).forEach(function (k) { if (countries.indexOf(k) < 0) countries.push(k); }); });
+      if (!countries.length) return new Response("# no known currency\n", { status: 400, headers: { "content-type": "text/plain", "access-control-allow-origin": "*" } });
+      const KEY = /payroll|employment|unemployment|jobless|claims|cpi|consumer price|inflation|gdp|interest rate|rate decision|retail sales/i;
+      try {
+        const nowMs = Date.now();
+        const rows = await linkCalendar(countries.join(","), nowMs - 6 * 3600000, nowMs + hrs * 3600000);
+        const lines = [];
+        rows.forEach(function (e) {
+          const ccy = TV_CCY[String(e.country || "").toUpperCase()];
+          if (!ccy || (want.length && want.indexOf(ccy) < 0)) return;
+          const imp = Number(e.importance);
+          if (!(imp >= 1 || (imp === 0 && KEY.test(e.title)))) return;
+          lines.push(Math.floor(new Date(e.date).getTime() / 1000) + "|" + ccy + "|" + String(e.title).replace(/[|\r\n]+/g, " "));
+        });
+        return new Response("# FxHub news " + WORKER_VERSION + " " + new Date().toISOString() + "\n" + lines.join("\n") + "\n",
+          { headers: { "content-type": "text/plain; charset=utf-8", "access-control-allow-origin": "*", "cache-control": "max-age=300" } });
+      } catch (e) {
+        return new Response("ERR calendar unavailable: " + String(e && e.message || e) + "\n", { status: 502, headers: { "content-type": "text/plain", "access-control-allow-origin": "*" } });
+      }
     }
 
     /* ── 12.9 (4 Dec 2026) — LINKED EVENTS HISTORY: GET /linked?ccy=USD&q=<event name>&months=6
