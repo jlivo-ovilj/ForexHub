@@ -41,7 +41,7 @@
        Cache API which is per-colo) and backs off when Forex Factory rate-limits.
    Bindings required: ANTHROPIC_API_KEY (secret), FH_APP_KEY (secret), FH_KV (KV).  */
 
-const WORKER_VERSION = "12.8";   // 2 Dec 2026 — /price?series=1 adds 15-min closes for the last 24h (v37 strength lines); /strength sparks carry 1 year (v37 1W/1M/3M/1Y switch). Same Yahoo calls.
+const WORKER_VERSION = "12.9";   // 4 Dec 2026 — GET /linked: linked-events history (claims/ADP/JOLTS → NFP, jobs reports, PPI → CPI) with actual vs forecast and measured moves
 // prev: "12.7";   // 1 Dec 2026 — /price adds t1h (last-hour move) for the v36 strength meter; same Yahoo calls, no extra cost
 // prev: "12.6";   // 18 Nov 2026 — /price adds t24 (rolling last-24h move) for the top-down scanner; same Yahoo calls, no extra cost
 const SETUPS_CACHE_S = 60;
@@ -247,6 +247,150 @@ async function tvCalendar(which) {
   }
   out.sort(function (a, b2) { return new Date(a.date) - new Date(b2.date); });
   return out;
+}
+
+/* ── 12.9 — linked-events history helpers ─────────────────────────────────── */
+const LINK_FAMILIES = [
+  { id: "us-jobs", ccy: "USD", label: "US jobs: weekly claims / ADP / JOLTS → Non-Farm Payrolls",
+    leads: [/jobless claims|unemployment claims|initial claims/i, /\badp\b(?!.*weekly)/i, /jolts/i],
+    main: /non.?farm (payrolls|employment change)/i, with: [/^unemployment rate/i, /average hourly earnings mom/i] },
+  { id: "us-cpi", ccy: "USD", label: "US inflation: PPI → CPI",
+    leads: [/^(ppi|producer price index) m(om|\/m)/i], main: /^(inflation rate|cpi|consumer price index) m(om|\/m)/i, with: [/core (inflation rate|cpi) m(om|\/m)/i] },
+  { id: "au-jobs", ccy: "AUD", label: "Australian jobs report", leads: [], main: /employment change/i, with: [/^unemployment rate/i, /participation/i] },
+  { id: "ca-jobs", ccy: "CAD", label: "Canadian jobs report", leads: [], main: /employment change/i, with: [/^unemployment rate/i] },
+  { id: "nz-jobs", ccy: "NZD", label: "NZ jobs report", leads: [], main: /employment change/i, with: [/^unemployment rate/i] },
+  { id: "gb-jobs", ccy: "GBP", label: "UK jobs report", leads: [], main: /claimant count change/i, with: [/^unemployment rate/i, /average earnings/i] }
+];
+const LINK_COUNTRY = { USD: "US", EUR: "EU", GBP: "GB", JPY: "JP", AUD: "AU", NZD: "NZ", CAD: "CA", CHF: "CH" };
+const LINK_PAIRS = { USD: ["EURUSD", "USDJPY"], EUR: ["EURUSD", "EURJPY"], GBP: ["GBPUSD", "EURGBP"], JPY: ["USDJPY", "EURJPY"], AUD: ["AUDUSD", "AUDJPY"], NZD: ["NZDUSD", "AUDNZD"], CAD: ["USDCAD", "CADJPY"], CHF: ["USDCHF", "EURCHF"] };
+const LOWER_BETTER = /unemployment|claims|jobless|claimant/i;
+
+function linkNum(v) { if (v === null || v === undefined || v === "") return null; const n = Number(v); return isFinite(n) ? n : null; }
+/* better / worse / inline for the CURRENCY. In line = within 1.5% of the forecast,
+   or within 0.05 for figures that are already percentages (rates, % m/m). */
+function linkSurprise(title, actual, forecast, unit) {
+  const a = linkNum(actual), f = linkNum(forecast);
+  if (a == null) return "pending";
+  if (f == null) return "noforecast";
+  const d = a - f;
+  const pctField = unit === "%" || Math.abs(f) < 20;
+  const inline = pctField ? Math.abs(d) <= 0.05 + 1e-9 : Math.abs(d) <= Math.abs(f) * 0.015;
+  if (inline) return "inline";
+  const up = d > 0;
+  return (LOWER_BETTER.test(title) ? !up : up) ? "better" : "worse";
+}
+async function linkCalendar(country, fromMs, toMs) {
+  const rows = [];
+  for (let s = fromMs; s < toMs; s += 31 * 86400000) {
+    const e = Math.min(toMs, s + 31 * 86400000);
+    const src = "https://economic-calendar.tradingview.com/events?from=" + new Date(s).toISOString() + "&to=" + new Date(e).toISOString() + "&countries=" + country;
+    const r = await fetch(src, { headers: { "User-Agent": UA, "Accept": "application/json", "Origin": "https://www.tradingview.com", "Referer": "https://www.tradingview.com/" },
+      cf: { cacheEverything: true, cacheTtlByStatus: { "200-299": 3600, "400-599": 0 } } });
+    if (!r.ok) throw new Error("calendar HTTP " + r.status);
+    const d = await r.json();
+    (d && Array.isArray(d.result) ? d.result : []).forEach(function (x) { if (x && x.title && x.date) rows.push(x); });
+  }
+  const seen = {};
+  return rows.filter(function (x) { const k = x.title + "|" + x.date; if (seen[k]) return false; seen[k] = 1; return true; })
+    .sort(function (a, b) { return new Date(a.date) - new Date(b.date); });
+}
+function linkRow(e) {
+  return { title: String(e.title), period: e.period || "", date: e.date, at: Math.floor(new Date(e.date).getTime() / 1000), aest: aestStamp(Math.floor(new Date(e.date).getTime() / 1000)),
+    actual: linkNum(e.actual), forecast: linkNum(e.forecast), previous: linkNum(e.previous), unit: e.unit || "", scale: e.scale || "",
+    surprise: linkSurprise(e.title, e.actual, e.forecast, e.unit) };
+}
+/* Measured move for one release on one pair, in pips AND in currency terms
+   (+ = the event currency rose). Uses the bars cache passed in. */
+function linkMove(bars, at, pair, ccy) {
+  if (!bars || !bars.list.length) return null;
+  const b = bars.list, step = bars.step, pip = pipOf(pair);
+  let pre = null;
+  for (let i = 0; i < b.length; i++) { if (b[i].t + step <= at) pre = b[i]; else break; }
+  if (!pre || at - (pre.t + step) > 3 * 3600) return null;
+  const closeBy = function (T) { let v = null; for (let i = 0; i < b.length; i++) { if (b[i].t + step <= T && b[i].t + step > at) v = b[i].c; else if (b[i].t + step > T) break; } return v; };
+  const sign = pair.indexOf(ccy) === 0 ? 1 : -1;
+  const pp = function (v) { return v == null ? null : r1((v - pre.c) / pip); };
+  let hi = pre.c, lo = pre.c;
+  b.forEach(function (x) { if (x.t >= at - step + 1 && x.t < at + 3600) { hi = Math.max(hi, x.h); lo = Math.min(lo, x.l); } });
+  const h1 = pp(closeBy(at + 3600)), h4 = pp(closeBy(at + 4 * 3600));
+  const m15 = step === 900 ? pp(closeBy(at + 900)) : null;
+  return { pre: pre.c, m15: m15, c15: m15 == null ? null : r1(m15 * sign), h1: h1, h4: h4, up: pp(hi), down: pp(lo), ccy1: h1 == null ? null : r1(h1 * sign), ccy4: h4 == null ? null : r1(h4 * sign), res: step === 900 ? "15m" : "1h" };
+}
+async function linkBars(pair, oldestAt) {
+  const nowS = Math.floor(Date.now() / 1000);
+  const out = { m15: null, h1: null };
+  const s15 = series(await yChart(pair + "=X", "60d", "15m", 1800));
+  out.m15 = { step: 900, list: s15.bars, from: s15.bars.length ? s15.bars[0].t : nowS };
+  if (oldestAt < out.m15.from + 3600) {
+    const s60 = series(await yChart(pair + "=X", oldestAt < nowS - 170 * 86400 ? "1y" : "6mo", "60m", 3600));
+    out.h1 = { step: 3600, list: s60.bars };
+  }
+  return out;
+}
+function linkMoves(cache, pairs, at, ccy) {
+  const m = {};
+  pairs.forEach(function (p) {
+    const c = cache[p]; if (!c) return;
+    const use = (c.m15 && c.m15.list.length && at - 900 >= c.m15.from) ? c.m15 : c.h1;
+    const v = linkMove(use, at, p, ccy);
+    if (v) m[p] = v;
+  });
+  return m;
+}
+async function linkedHistory(ccy, q, months, wantPairs) {
+  const country = LINK_COUNTRY[ccy];
+  if (!country) return { error: "no calendar history for " + ccy };
+  const nowMs = Date.now();
+  const fromMs = nowMs - months * 31 * 86400000, toMs = nowMs + 12 * 86400000;
+  const fam = LINK_FAMILIES.find(function (f) { return f.ccy === ccy && (f.main.test(q) || f.leads.some(function (r) { return r.test(q); })); }) || null;
+  const cal = await linkCalendar(country, fromMs, toMs);
+  const pairs = (wantPairs && wantPairs.length ? wantPairs.filter(function (p) { return p.indexOf(ccy) > -1; }) : (LINK_PAIRS[ccy] || [])).slice(0, 7);
+  if (!pairs.length) return { error: "no pairs containing " + ccy };
+  let leadRe = null, mode = "self", rows = [];
+  if (fam) {
+    leadRe = fam.leads.find(function (r) { return r.test(q); }) || null;
+    mode = leadRe ? "linked" : "bundle";
+    const mains = cal.filter(function (e) { return fam.main.test(e.title) && !/weekly|4.?week|average/i.test(e.title); });
+    mains.forEach(function (mn) {
+      const t = new Date(mn.date).getTime();
+      const comp = cal.filter(function (e) { return e !== mn && Math.abs(new Date(e.date).getTime() - t) < 60000 && fam.with.some(function (r) { return r.test(e.title); }); });
+      let lead = null;
+      if (leadRe) {
+        const cands = cal.filter(function (e) { const et = new Date(e.date).getTime(); return leadRe.test(e.title) && !/continuing|4.?week|weekly/i.test(e.title) && et < t - 60000 && et > t - 10 * 86400000; });
+        lead = cands.length ? cands[cands.length - 1] : null;
+      }
+      rows.push({ lead: lead ? linkRow(lead) : null, main: linkRow(mn), with: comp.map(linkRow) });
+    });
+  } else {
+    const ql = q.toLowerCase().replace(/\(.*?\)/g, "").replace(/[^a-z0-9 ]+/g, " ").trim();
+    const words = ql.split(/\s+/).filter(function (w) { return w.length > 2 && !/^(the|and|for|mom|yoy)$/.test(w); });
+    const score = function (t) { const tl = t.toLowerCase(); return words.filter(function (w) { return tl.indexOf(w) > -1; }).length; };
+    let best = 0, title = null;
+    cal.forEach(function (e) { const s = score(e.title); if (s > best) { best = s; title = e.title; } });
+    if (!title || best < Math.min(2, words.length)) return { error: "couldn't find past releases of \"" + q + "\" on the " + ccy + " calendar" };
+    cal.filter(function (e) { return e.title === title; }).forEach(function (e) { rows.push({ lead: null, main: linkRow(e), with: [] }); });
+  }
+  if (!rows.length) return { error: "no past releases found" };
+  /* Track record (John 3 Dec): every past release of the series he picked — for a
+     lead event (weekly claims) that is all of its releases, not just the week before NFP. */
+  let track = [];
+  if (mode === "linked") track = cal.filter(function (e) { return leadRe.test(e.title) && !/continuing|4.?week|weekly/i.test(e.title); }).map(function (e) { return { main: linkRow(e) }; });
+  else track = rows.map(function (r) { return { main: r.main }; });
+  const nowS = Math.floor(nowMs / 1000);
+  const past = rows.filter(function (r) { return r.main.at < nowS; });
+  const oldest = Math.min.apply(null, rows.map(function (r) { return r.lead ? r.lead.at : r.main.at; }).concat(track.map(function (r) { return r.main.at; })));
+  const cache = {};
+  await Promise.all(pairs.map(async function (p) { try { cache[p] = await linkBars(p, oldest); } catch (e) { cache[p] = null; } }));
+  rows.forEach(function (r) {
+    if (r.lead && r.lead.at < nowS - 300) r.lead.moves = linkMoves(cache, pairs, r.lead.at, ccy);
+    if (r.main.at < nowS - 300) r.main.moves = linkMoves(cache, pairs, r.main.at, ccy);
+  });
+  track.forEach(function (r) { if (!r.main.moves && r.main.at < nowS - 300) r.main.moves = linkMoves(cache, pairs, r.main.at, ccy); });
+  const trackPast = track.filter(function (r) { return r.main.at < nowS - 300; }).map(function (r) { return r.main; });
+  const trackNext = track.filter(function (r) { return r.main.at >= nowS - 300; }).map(function (r) { return r.main; })[0] || null;
+  const next = rows.filter(function (r) { return r.main.at >= nowS - 300; })[0] || null;
+  return { ccy: ccy, q: q, family: fam ? { id: fam.id, label: fam.label } : null, mode: mode, pairs: pairs, months: months,
+    rows: past.slice(-months - 1), next: next, track: trackPast, trackNext: trackNext, src: "TradingView calendar · Yahoo prices (15m bars < 58 days, 1h bars older)", ts: new Date().toISOString(), version: WORKER_VERSION };
 }
 
 /* Pull the first complete JSON object/array out of a model reply, tolerating
@@ -726,6 +870,33 @@ const WORKER_DEFAULT = {
         } catch (e) { missing.push(p); }
       }));
       return J({ at: at, atAest: aestStamp(at), moves: out, missing: missing, src: "yahoo 5m", ts: new Date().toISOString() });
+    }
+
+    /* ── 12.9 (4 Dec 2026) — LINKED EVENTS HISTORY: GET /linked?ccy=USD&q=<event name>&months=6
+       John (4 Dec, US claims the night before NFP): "group the 2 news items together to
+       show the respective outcomes and any predictions". For an event that belongs to a
+       known family (claims / ADP / JOLTS → NFP + unemployment rate + earnings; AU, CA, GB,
+       NZ jobs; CPI) this returns each past cycle: the lead release, the main release that
+       followed and its same-minute companions, with actual vs forecast, a better / worse /
+       in-line call for the CURRENCY, and MEASURED price moves (pre → +1h, +4h, first-hour
+       spike) on two pairs. Not in a family → the event's own past releases.
+       Calendar = TradingView (history since 2003), prices = Yahoo 15m (< 58 days) or
+       60m (older, flagged "1h bars" — the release minute can sit inside the bar). */
+    if (url.pathname === "/linked" && req.method === "GET") {
+      const ccy = String(url.searchParams.get("ccy") || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 3);
+      const q = String(url.searchParams.get("q") || "").slice(0, 120);
+      let months = Math.min(9, Math.max(2, Number(url.searchParams.get("months") || 6) || 6));
+      if (!ccy || !q) return J({ error: "ccy and q required" }, 400);
+      const kvKey = "linked:v1:" + ccy + ":" + q.toLowerCase().replace(/[^a-z0-9]+/g, "-") + ":" + months + ":" + String(url.searchParams.get("pairs") || "").toUpperCase().replace(/[^A-Z,]/g, "");
+      if (KV && !url.searchParams.get("fresh")) {
+        try { const c = await KV.get(kvKey, "json"); if (c && c.ts && Date.now() - new Date(c.ts).getTime() < 3 * 3600 * 1000) { c.cached = true; return J(c); } } catch (e) { }
+      }
+      try {
+        const wp = (url.searchParams.get("pairs") || "").split(",").map(function (p) { return p.replace(/[^A-Za-z]/g, "").toUpperCase(); }).filter(function (p) { return p.length === 6; });
+        const out = await linkedHistory(ccy, q, months, wp);
+        if (KV && out && !out.error && out.rows && out.rows.length) { try { await KV.put(kvKey, JSON.stringify(out), { expirationTtl: 12 * 3600 }); } catch (e) { } }
+        return J(out, out.error ? 404 : 200);
+      } catch (e) { return J({ error: "linked history failed: " + String(e && e.message || e) }, 502); }
     }
 
     /* ── 12.3 (15 Oct 2026) — MEASURED LEVELS: GET /levels?pairs=EURUSD,GBPJPY (≤8)
