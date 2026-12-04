@@ -41,7 +41,7 @@
        Cache API which is per-colo) and backs off when Forex Factory rate-limits.
    Bindings required: ANTHROPIC_API_KEY (secret), FH_APP_KEY (secret), FH_KV (KV).  */
 
-const WORKER_VERSION = "12.9";   // 4 Dec 2026 — GET /linked: linked-events history (claims/ADP/JOLTS → NFP, jobs reports, PPI → CPI) with actual vs forecast and measured moves
+const WORKER_VERSION = "12.9.1";   // 4 Dec 2026 — GET /linked: linked-events history (claims/ADP/JOLTS → NFP, jobs reports, PPI → CPI) with actual vs forecast and measured moves
 // prev: "12.7";   // 1 Dec 2026 — /price adds t1h (last-hour move) for the v36 strength meter; same Yahoo calls, no extra cost
 // prev: "12.6";   // 18 Nov 2026 — /price adds t24 (rolling last-24h move) for the top-down scanner; same Yahoo calls, no extra cost
 const SETUPS_CACHE_S = 60;
@@ -350,7 +350,7 @@ async function linkedHistory(ccy, q, months, wantPairs) {
   if (fam) {
     leadRe = fam.leads.find(function (r) { return r.test(q); }) || null;
     mode = leadRe ? "linked" : "bundle";
-    const mains = cal.filter(function (e) { return fam.main.test(e.title) && !/weekly|4.?week|average/i.test(e.title); });
+    const mains = cal.filter(function (e) { return fam.main.test(e.title) && !/weekly|4.?week|average|private|revision|benchmark|government|manufacturing|full.?time|part.?time/i.test(e.title); });
     mains.forEach(function (mn) {
       const t = new Date(mn.date).getTime();
       const comp = cal.filter(function (e) { return e !== mn && Math.abs(new Date(e.date).getTime() - t) < 60000 && fam.with.some(function (r) { return r.test(e.title); }); });
