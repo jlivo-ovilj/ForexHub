@@ -798,7 +798,31 @@ body.light .chart-modal-overlay{background:rgba(0,0,0,0.55)}
 .iq-pair .iq-dir{font-family:'DM Mono',monospace;font-weight:700;flex-shrink:0;width:64px}
 .iq-up{color:#4ade80}.iq-dn{color:#f87171}.iq-flat{color:var(--mt)}
 .iq-htab{width:100%;border-collapse:collapse;font-size:12px;margin-top:4px}.iq-htab th{text-align:left;font-weight:600;color:var(--mt);font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;padding:6px 8px;border-bottom:1px solid var(--bd);white-space:nowrap}.iq-htab td{padding:6px 8px;border-bottom:1px solid var(--bd);vertical-align:top;white-space:nowrap}.iq-htab td.wr{white-space:normal;min-width:150px}.iq-htab tr.iq-hsel td{background:var(--sf2)}
-#iq-o-doc .iq-h-print{display:none}@media print{#iq-o-hist{display:none}#iq-o-doc .iq-h-print{display:block}}
+/* v39 — IQ outlook as one document */
+.iq-verdict{background:rgba(124,58,237,0.10);border:1px solid rgba(124,58,237,0.35);border-left:4px solid #7c3aed;border-radius:var(--rs);padding:9px 12px;margin:4px 0 10px;font-size:13.5px;line-height:1.55}
+.iq-gb{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:12.5px;line-height:1.5;margin-top:8px}@media(max-width:700px){.iq-gb{grid-template-columns:1fr}}
+.iq-scn3{grid-template-columns:repeat(3,1fr)}@media(max-width:860px){.iq-scn3{grid-template-columns:1fr}}
+.iq-meas{background:var(--sf);border:1px dashed var(--bd2);border-radius:6px;padding:7px 9px;font-size:12.5px;line-height:1.5;margin:4px 0 6px}
+.iq-meas-t{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--mt);margin-bottom:2px}
+.iq-warn{color:#fbbf24;font-weight:600}
+.iq-today-t td{white-space:normal}
+.iq-evid .iq-htab td.wr{min-width:120px}
+/* v39 — trade review pictures */
+.tir-thumbs{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 0}
+.tir-th{position:relative;width:120px;height:76px;border:1px solid var(--bd2);border-radius:6px;overflow:hidden;background:var(--sf2);display:flex;align-items:center;justify-content:center}
+.tir-th img{width:100%;height:100%;object-fit:cover}
+.tir-th span{position:absolute;left:4px;top:3px;background:rgba(0,0,0,.65);color:#fff;font:700 10px 'DM Mono',monospace;border-radius:4px;padding:1px 5px}
+.tir-th button{position:absolute;right:3px;top:3px;width:20px;height:20px;border-radius:50%;border:none;background:rgba(0,0,0,.65);color:#fff;cursor:pointer;line-height:20px;padding:0}
+.tir-ctx{display:inline-flex;gap:6px;align-items:center;background:rgba(124,58,237,0.12);border:1px solid rgba(124,58,237,0.4);border-radius:100px;padding:4px 6px 4px 12px;font-size:12.5px;margin-top:8px}
+.tir-ctx button{border:none;background:transparent;color:var(--mt);cursor:pointer;font-size:14px}
+/* v39 — currency position by timeframe */
+.rk-wrap{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.rk-t{border-collapse:collapse;font-family:'DM Mono',monospace;font-size:12px}
+.rk-t th{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--mt);padding:4px 10px;text-align:left;border-bottom:1px solid var(--bd2)}
+.rk-t td{padding:4px 10px;border-bottom:1px solid var(--bd)}
+.rk-t td.rk-n{color:var(--mt);text-align:center}
+.rk-t i{font-style:normal;font-weight:700}.rk-t i.up{color:#4ade80}.rk-t i.dn{color:#f87171}.rk-t i.fl{color:var(--mt)}
+.rk-svg{width:100%;max-width:440px;height:auto}
 .iq-mud{width:100%;border-collapse:collapse;margin-top:8px}
 .iq-mud th{font-family:'DM Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--mt);padding:8px 10px;text-align:center;border-bottom:1px solid var(--bd2)}
 .iq-mud th:first-child,.iq-mud td:first-child{text-align:left}
@@ -1498,11 +1522,13 @@ body.light .sm-sel option,body.light .sm-psel option{background:#ffffff;color:#1
       <div class="cb" style="margin-bottom:12px">Describe your trade setup below. Optionally drop a chart screenshot for deeper analysis.</div>
       <div class="img-drop" id="tir-dropzone" onclick="document.getElementById('tir-img').click()" ondragover="event.preventDefault();this.classList.add('dragover')" ondragleave="this.classList.remove('dragover')" ondrop="handleTirDrop(event)">
         <div class="img-drop-icon">📊</div>
-        <div class="img-drop-lbl">Optional: tap to add a chart screenshot — or press Ctrl+V to paste one</div>
-        <div class="img-drop-sub">PNG, JPG or GIF · max 5MB</div>
+        <div class="img-drop-lbl">Optional: add up to 4 pictures — chart, another timeframe, the calendar or an IQ card. Tap, drop, or Ctrl+V to paste</div>
+        <div class="img-drop-sub">PNG, JPG or GIF · max 8MB each · the pair is read from the chart if you don't type it</div>
       </div>
-      <input type="file" id="tir-img" accept="image/*" onchange="handleTirFile(this)">
-      <img id="tir-preview" class="img-preview" alt="Chart preview">
+      <input type="file" id="tir-img" accept="image/*" multiple onchange="handleTirFile(this)">
+      <div class="tir-thumbs" id="tir-thumbs"></div>
+      <div id="tir-ctx"></div>
+      <div class="iq-row" style="margin-top:10px"><span class="meta" style="margin:0">Pair</span><select class="iq-sel" id="tir-pair" style="width:170px"><option value="">Auto — from text or chart</option></select></div>
       <textarea class="ta" id="ti" placeholder="e.g. I want to buy AUD/USD at 0.6900 SL 0.6870 TP 0.6960 — daily trend bullish, price just bounced off key support" style="margin-top:10px"></textarea>
       <br><button class="sb" id="rbtn" onclick="revT()">Review my trade</button>
       <div id="rr" style="margin-top:14px"></div>
@@ -1957,6 +1983,20 @@ body.light .sm-sel option,body.light .sm-psel option{background:#ffffff;color:#1
     <div class="meta" style="line-height:1.6">Every weekday at about 07:40 AEST the proxy tests everything the site depends on — live prices, the briefing, currency indices, technicals, the calendar, the bots' setups feed and one real AI question — and records the result here. The light in the header is green when the last check passed, red when something failed, amber when the last check is more than a day old.</div>
     <div id="syscheck-body" class="meta" style="margin-top:8px">Loading…</div>
     <button class="sb" id="syscheck-run" style="margin-top:10px;padding:7px 16px;font-size:12.5px" onclick="runSysCheckNow()">Run check now</button>
+  </div>
+  <div class="card">
+    <div class="ai"><div class="aq">What's new in v39 (17 Dec 2026) — the IQ outlook as one document, today so far, multi-picture trade reviews</div><div class="aa">
+      · <b>Market IQ → Outlook reads top to bottom as one document</b>, on screen and in print: a <b>verdict line</b> from the measured history (e.g. "Misses stuck, beats faded… Most reliable pairs: AUD/NZD (5 of 6), GBP/AUD (4 of 6)"), the event's case, <b>today so far</b>, then <b>three outcome columns</b> — each holds the measured "Possible outcome… Based on…" box and the AI's first-order pairs and crosses together, so stronger / in line / weaker is said once. "Bias wrong if" sits under them.<br>
+      · <b>Mud map with a track record column:</b> next to the arrows, how often each pair moved the expected way on past releases and its average size ("5 of 6 · 27p"), or "no record".<br>
+      · <b>The AI now gets the scored track record</b> and must list the measured pairs first, use the most reliable pairs for its first-order list, and may only say a pair reacts "most" if the table says so (on 17 Dec it called EUR/AUD the biggest mover when GBP/AUD averaged more).<br>
+      · <b>Today so far</b> (on every outlook): each pair's move since the rollover in pips and as a multiple of its daily range, the other currency's own news earlier today with actual vs forecast, a ⚠ when an up/down read fights a move of more than half the daily range, and the reminder that an in-line print leaves the crosses to their own drivers. (Came from the 10 Dec US CPI CHF/JPY trade.)<br>
+      · <b>Print / PDF:</b> no more near-empty first page, the outcome columns print side by side, the "each release" table wraps instead of losing its right-hand columns, and the chosen pair prints in "Release by release for".<br>
+      · <b>Review a trade on this →</b> at the foot of an outlook opens Trade idea review with the IQ card attached (event, actual vs forecast once out, scenarios, mud map, track record), so the review knows why you picked the pairs.<br>
+      · <b>Trade idea review:</b> up to <b>4 pictures</b> (paste, drop or tap — chart, second timeframe, calendar, IQ card) sent in one review; a <b>Pair</b> box; if no pair is typed or chosen, the pair (and timeframe) is <b>read from the chart's label</b>, so "why did this go down" on a CHF/JPY chart gets the live price, levels, calendar and measured moves. A question naming only a currency ("why did USD fall") is answered using its main pair. The review talks to you directly.<br>
+      · <b>Session Trade Planner</b> keeps your Opening Balance, Pair and Lot Size until you change them (saved in this browser; another device keeps its own).<br>
+      · <b>Indices → Currency position by timeframe:</b> the 8 currencies ranked 1–8 on Weekly, Daily (last 24h), 4hr and 1hr with ↗ ↘ → to the next timeframe, a path chart in each currency's colour, and a one-line read when a currency is strong on the week but turning on the hour (or the reverse). Same averages as the strength grid, no AI.<br>
+      · Worker 12.10: the AI route accepts up to four pictures in one call.
+    </div></div>
   </div>
   <div class="card">
     <div class="ai"><div class="aq">What's new in v38 (4 Dec 2026) — event track record and linked events in Market IQ</div><div class="aa">
@@ -2544,7 +2584,7 @@ function dismissBanner(){
 /* ══════════════════════════════════════
    HEADER DATE
 ══════════════════════════════════════ */
-var FH_BUILD='v38'; // 4 Dec 2026 — Market IQ Outlook: Track record & linked events (claims/ADP/JOLTS → NFP cycles, jobs reports, PPI → CPI; per-pair expected/flat/wrong, best pairs, big surprises; 'Possible outcomes could be… Based on…' cards with measured levels + 'bias wrong if'; worker 12.9 /linked) // // 2 Dec 2026 — strength dropdowns: unselected options were white-on-white (option colours set like .str-ctl), Trends timeframe box widened so 'Since 08:00 AEST' fits // 2 Dec 2026 — Pair check in its own highlighted box with a bigger picker (pulses until a pair is chosen); pairs in Who's really moving / Widest gap pick the pair; strength lines get their own pair picker // 2 Dec 2026 — strength GRID (every timeframe, tap a heading to rank, Read column), Trends strip on one line + timeframe dropdown + tap to filter, Pair check (gap = pair move), Strength lines chart with Play over 24h (worker 12.8 ?series=1), Plan 'from' tags open the tab + Back to Plan, Indices trend line 1W/1M/3M/1Y (worker 12.8 year of sparks, KV strength:v2), Technicals ✓ strength / ⚠ clash + '⚡ Pullbacks with strength', route 'Strength → pullbacks' // 1 Dec 2026 — 30.11.26 AMENDMENTS + 30 Nov chat: Ask IQ Review starts from currency + time (calendar auto-match within 30 min incl. low impact, >24h-old warning, plain verdict line, 'latest' capped at +4h); currency strength meter (1h/4h/since rollover/week, breadth 'up vs N of 7') on Indices + strip on Trends with "who's really moving" drivers (worker 12.7 t1h); briefing high-impact alert names the currency, time and pairs; currency colour-coding on alerts, shared theme, strength chips, check lines; calculator Session row totals lots + pips // 19 Nov 2026 — key releases (jobs, CPI, GDP, rate decisions, retail sales) the backup calendar feed rates Medium now count as High everywhere, so Plan/IQ no longer say 'no high-impact news' straight after AU jobs; Print/PDF file name is short and Windows-safe again // 18 Nov 2026 — 10 Nov AMENDMENTS: scanner setups carrying the AI's working-out (or a field written twice) are discarded, never shown or fed to the bots; top-down Daily = rolling last 24h (worker 12.6 t24) with 'Since 7am' toggle kept; Watchlist Technicals pattern key (All positive / All negative / Ascending buy / sell) // 16 Nov 2026 — MARKET IQ HAND-OFF FIX: opening IQ from a Low-impact (or any not-listed) calendar event no longer says 'Pick an event first' — the pickers keep their selection when the event list refreshes, and the open 'something not on the calendar' row is trusted // 4 Nov 2026 — Routes moved to its own tab; a slim strip shows only while a route is running // 4 Nov 2026 — PRESENTATION BATCH (Appealing · Ease of use · Results): calendar rows bordered by impact, light-theme buttons/badges/text readable, tree map Currency colours turn pairs round to read from the column (↺ dashed, broker name under), planner Max lots + room-at-max bar vs ATR, Routes bar (presets + build your own, ★ default), Plan 'Start from a currency', Plan trend step explains itself and never drops on an empty feed // 3 Nov 2026 — TRADE IDEA REVIEW SEES TODAY'S EVENTS: calendar look-back 24h (was 1h), measured before/after table for each high-impact event on the pair, 'why did…' questions answered (what happened / why / what it means) instead of graded as a setup, direction checked against measured prices, Open in IQ Event Review button // 27 Oct 2026 — SCANNER GATES REWORKED: stops that are too tight are widened by the checker (beyond the 4H swing, ≥ half ATR) and the target stretched to the next measured level if R:R needs it; 'moving against it now' (0.4× ATR) and 'too extended' are amber warnings held back from All-to-trade instead of rejections; AI given each pair's exact stop / room / 4H-swing numbers; intro text no longer read as a 'no pair' setup // 22 Oct 2026 — SCANNER QUALITY GATES: stop ≥ half ATR and beyond the 4H swing, no entries within half an ATR of the week high/low, yen intervention zone holds JPY-sell trades, shared-theme tag, held-back setups named per pair // 15 Oct 2026 — TRUST BATCH C+D: calendar source labelled everywhere + feed-only loads, sentiment checked against measured strength (6h), weekly events from the calendar feed, Indices 'today' from the 7am rollover, correlation drops incomplete days, no hard-coded pip rates, gap filled?, Outlook direction check, trade reviews grounded + figures verified // 15 Oct 2026 — TRUST BATCH A+B: measured levels (/levels) behind every AI level, level + setup checks vs live price/ATR, no forced setups, feed send-time re-check + per-setup age, Plan 'not checked' instead of pass, honest 'Do they agree?' labels, generation stamps // 15 Oct 2026 — measured-moves table: latest shows hours after the release, clean prices, range never negative (worker 12.2) // 15 Oct 2026 — IQ Event review anchored to MEASURED price moves (worker /move), verdict check + auto-redo, Sonnet for screenshot reviews // Columns colour switch Chart/Currency // column tiles coloured like the chart // pair filters on their own line under the timeframes // 13 Oct 2026 — Amendments 20: system check light, indices 'Do they agree?', tree map currency filters + columns, closed-market gap wording // Plan: shortlist ranked by gap + money line + Print/Save; policy test 17 Sep // Plan news-risk looks back as well as forward, flag-not-drop option, honest card + IQ question, empty AI replies not saved // IQ picker shows impact + currency colour; briefing news rows: impact border + IQ button // Plan chips show the state after each step, not the final result // 16 Sep 2026 — ForexFlow: Classic / Flow navigation toggle, grouped tabs with colour families, Plan tab // 16 Sep 2026 — calendar six-day grid, correlation Ask IQ, labels, paste hint, mud-map link // 16 Sep 2026 — amendments 14.9.26: Ask IQ on the research tabs, print/save everywhere, calendar collapse + grid, paste screenshots // bump on every delivered change — shown in the header so it's always obvious which version is loaded
+var FH_BUILD='v39'; // 17 Dec 2026 — Market IQ Outlook as one document (verdict line, today so far, three merged outcome columns measured + AI, mud map with track record, evidence tables; AI grounded on the track record; prints cleanly — no blank page, nothing cut off, chosen pair printed); Trade idea review up to 4 pictures + pair read from the chart + IQ 'Review a trade on this'; Session Trade Planner remembers balance/pair/lot; currency position by timeframe (W/D/4H/1H ranks + path chart) // 4 Dec 2026 — Market IQ Outlook: Track record & linked events (claims/ADP/JOLTS → NFP cycles, jobs reports, PPI → CPI; per-pair expected/flat/wrong, best pairs, big surprises; 'Possible outcomes could be… Based on…' cards with measured levels + 'bias wrong if'; worker 12.9 /linked) // // 2 Dec 2026 — strength dropdowns: unselected options were white-on-white (option colours set like .str-ctl), Trends timeframe box widened so 'Since 08:00 AEST' fits // 2 Dec 2026 — Pair check in its own highlighted box with a bigger picker (pulses until a pair is chosen); pairs in Who's really moving / Widest gap pick the pair; strength lines get their own pair picker // 2 Dec 2026 — strength GRID (every timeframe, tap a heading to rank, Read column), Trends strip on one line + timeframe dropdown + tap to filter, Pair check (gap = pair move), Strength lines chart with Play over 24h (worker 12.8 ?series=1), Plan 'from' tags open the tab + Back to Plan, Indices trend line 1W/1M/3M/1Y (worker 12.8 year of sparks, KV strength:v2), Technicals ✓ strength / ⚠ clash + '⚡ Pullbacks with strength', route 'Strength → pullbacks' // 1 Dec 2026 — 30.11.26 AMENDMENTS + 30 Nov chat: Ask IQ Review starts from currency + time (calendar auto-match within 30 min incl. low impact, >24h-old warning, plain verdict line, 'latest' capped at +4h); currency strength meter (1h/4h/since rollover/week, breadth 'up vs N of 7') on Indices + strip on Trends with "who's really moving" drivers (worker 12.7 t1h); briefing high-impact alert names the currency, time and pairs; currency colour-coding on alerts, shared theme, strength chips, check lines; calculator Session row totals lots + pips // 19 Nov 2026 — key releases (jobs, CPI, GDP, rate decisions, retail sales) the backup calendar feed rates Medium now count as High everywhere, so Plan/IQ no longer say 'no high-impact news' straight after AU jobs; Print/PDF file name is short and Windows-safe again // 18 Nov 2026 — 10 Nov AMENDMENTS: scanner setups carrying the AI's working-out (or a field written twice) are discarded, never shown or fed to the bots; top-down Daily = rolling last 24h (worker 12.6 t24) with 'Since 7am' toggle kept; Watchlist Technicals pattern key (All positive / All negative / Ascending buy / sell) // 16 Nov 2026 — MARKET IQ HAND-OFF FIX: opening IQ from a Low-impact (or any not-listed) calendar event no longer says 'Pick an event first' — the pickers keep their selection when the event list refreshes, and the open 'something not on the calendar' row is trusted // 4 Nov 2026 — Routes moved to its own tab; a slim strip shows only while a route is running // 4 Nov 2026 — PRESENTATION BATCH (Appealing · Ease of use · Results): calendar rows bordered by impact, light-theme buttons/badges/text readable, tree map Currency colours turn pairs round to read from the column (↺ dashed, broker name under), planner Max lots + room-at-max bar vs ATR, Routes bar (presets + build your own, ★ default), Plan 'Start from a currency', Plan trend step explains itself and never drops on an empty feed // 3 Nov 2026 — TRADE IDEA REVIEW SEES TODAY'S EVENTS: calendar look-back 24h (was 1h), measured before/after table for each high-impact event on the pair, 'why did…' questions answered (what happened / why / what it means) instead of graded as a setup, direction checked against measured prices, Open in IQ Event Review button // 27 Oct 2026 — SCANNER GATES REWORKED: stops that are too tight are widened by the checker (beyond the 4H swing, ≥ half ATR) and the target stretched to the next measured level if R:R needs it; 'moving against it now' (0.4× ATR) and 'too extended' are amber warnings held back from All-to-trade instead of rejections; AI given each pair's exact stop / room / 4H-swing numbers; intro text no longer read as a 'no pair' setup // 22 Oct 2026 — SCANNER QUALITY GATES: stop ≥ half ATR and beyond the 4H swing, no entries within half an ATR of the week high/low, yen intervention zone holds JPY-sell trades, shared-theme tag, held-back setups named per pair // 15 Oct 2026 — TRUST BATCH C+D: calendar source labelled everywhere + feed-only loads, sentiment checked against measured strength (6h), weekly events from the calendar feed, Indices 'today' from the 7am rollover, correlation drops incomplete days, no hard-coded pip rates, gap filled?, Outlook direction check, trade reviews grounded + figures verified // 15 Oct 2026 — TRUST BATCH A+B: measured levels (/levels) behind every AI level, level + setup checks vs live price/ATR, no forced setups, feed send-time re-check + per-setup age, Plan 'not checked' instead of pass, honest 'Do they agree?' labels, generation stamps // 15 Oct 2026 — measured-moves table: latest shows hours after the release, clean prices, range never negative (worker 12.2) // 15 Oct 2026 — IQ Event review anchored to MEASURED price moves (worker /move), verdict check + auto-redo, Sonnet for screenshot reviews // Columns colour switch Chart/Currency // column tiles coloured like the chart // pair filters on their own line under the timeframes // 13 Oct 2026 — Amendments 20: system check light, indices 'Do they agree?', tree map currency filters + columns, closed-market gap wording // Plan: shortlist ranked by gap + money line + Print/Save; policy test 17 Sep // Plan news-risk looks back as well as forward, flag-not-drop option, honest card + IQ question, empty AI replies not saved // IQ picker shows impact + currency colour; briefing news rows: impact border + IQ button // Plan chips show the state after each step, not the final result // 16 Sep 2026 — ForexFlow: Classic / Flow navigation toggle, grouped tabs with colour families, Plan tab // 16 Sep 2026 — calendar six-day grid, correlation Ask IQ, labels, paste hint, mud-map link // 16 Sep 2026 — amendments 14.9.26: Ask IQ on the research tabs, print/save everywhere, calendar collapse + grid, paste screenshots // bump on every delivered change — shown in the header so it's always obvious which version is loaded
 /* Stale-tab killer: every so often, check whether a newer build has been deployed.
    If so, show a can't-miss banner telling the user to reload — long-open tabs silently
    running old code caused repeated "the fix didn't work" confusion. */
@@ -3835,6 +3875,9 @@ function reportDocHTML(id){
     s.innerHTML=b.innerHTML;
     b.parentNode.replaceChild(s,b);
   });
+  /* v39 — a <select> printed blank ("Release by release for" ___); print the chosen option as text */
+  var liveSel=el.querySelectorAll('select');
+  Array.prototype.forEach.call(clone.querySelectorAll('select'),function(sl,i){ var lv=liveSel[i], o=lv&&lv.options[lv.selectedIndex]; var sp=document.createElement('b'); sp.textContent=o?o.textContent:''; sl.replaceWith(sp); });
   clone.querySelectorAll('.share-bar,button,.rb').forEach(function(b){b.remove();});
   var css=Array.prototype.map.call(document.querySelectorAll('style'),function(s){return s.textContent;}).join('\n');
   var light=document.body.classList.contains('light');
@@ -3863,7 +3906,13 @@ function reportDocHTML(id){
    +'.scan-level-lbl{color:#555!important}.scan-level-val{font-weight:800!important}'
    +'.card,.scan-card{background:#fff!important;border-color:#d5d5d5!important}'
    +'.scan-level{background:#f2f2f0!important}'
-   +'@media print{@page{margin:12mm}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}.scan-card{break-inside:avoid}}';
+   +'@media print{@page{margin:12mm}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}.scan-card{break-inside:avoid}}'
+   /* v39 — a tall card no longer jumps whole to the next page (left page 1 almost empty); rows, outcome cards and tables keep together instead; nothing scrolls sideways */
+   +'@media print{.card{break-inside:auto!important}.iq-scn-card,.iq-verdict,tr{break-inside:avoid}h1,h2,.cl{break-after:avoid}}'
+   +'.scroller-x,[style*="overflow-x:auto"]{overflow:visible!important}'
+   +'.iq-htab{font-size:10.5px!important}.iq-htab td,.iq-htab th{white-space:normal!important;padding:4px 5px!important}.iq-htab td.wr{min-width:0!important}'
+   +'.iq-scn3{grid-template-columns:repeat(3,1fr)!important;gap:8px!important}.iq-scn3 .iq-scn-card{padding:9px 10px!important}.iq-scn3 .iq-pair{font-size:11px!important}.iq-scn3 .iq-pair .iq-dir{width:50px!important}'
+   +'.iq-gb{grid-template-columns:1fr 1fr!important}.iq-warn{color:#a16207!important}.iq-verdict{background:#f3effd!important}.iq-meas{background:#f7f7f5!important}';
   return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
    +'<meta name="viewport" content="width=device-width,initial-scale=1">'
    +'<title>'+esc(reportFileTitle(title))+'</title>'
@@ -5916,7 +5965,6 @@ function calcPos(){
 /* ══════════════════════════════════════
    REVIEW – Trade idea
 ══════════════════════════════════════ */
-var tirImageB64=null,tirMimeType=null;
 /* v24 — Ctrl+V a screenshot straight into the drop zone that is on screen
    (Trade idea, Past trade, IQ review). No save-then-browse. */
 document.addEventListener('paste',function(ev){
@@ -5932,52 +5980,98 @@ document.addEventListener('paste',function(ev){
     }
   }catch(e){}
 });
+/* v39 — Outstanding #7: up to 4 pictures (chart, second timeframe, calendar, IQ card),
+   each downscaled to 1280px JPEG so four fit the worker's limit; sent in one AI call. */
+var TIR_MAX=4, tirImgs=[];
 function handleTirFile(input){
-  var file=input.files[0];
-  if(!file) return;
-  if(file.size>5*1024*1024){alert('Image too large. Max 5MB.');return;}
-  var reader=new FileReader();
-  reader.onload=function(e){
-    var b64=e.target.result;
-    tirMimeType=file.type||'image/png';
-    tirImageB64=b64.split(',')[1];
-    var preview=document.getElementById('tir-preview');
-    preview.src=b64;preview.style.display='block';
-    var dz=document.getElementById('tir-dropzone');
-    dz.querySelector('.img-drop-icon').textContent='✅';
-    dz.querySelector('.img-drop-lbl').textContent='Chart loaded – tap to replace';
-  };
-  reader.readAsDataURL(file);
+  var files=Array.prototype.slice.call((input&&input.files)||[]);
+  files.forEach(function(file){
+    if(!file||!/^image\//.test(file.type||'image/png')) return;
+    if(tirImgs.length>=TIR_MAX){ showToast&&showToast('Up to '+TIR_MAX+' pictures — remove one first'); return; }
+    if(file.size>8*1024*1024){ alert('Image too large. Max 8MB.'); return; }
+    var slot={b64:null,mime:'image/jpeg',url:null}; tirImgs.push(slot);
+    var reader=new FileReader();
+    reader.onload=function(e){
+      var img=new Image();
+      img.onload=function(){
+        var W=img.width,H=img.height,sc=Math.min(1,1280/Math.max(W,H));
+        var c=document.createElement('canvas'); c.width=Math.round(W*sc); c.height=Math.round(H*sc);
+        var g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(img,0,0,c.width,c.height);
+        slot.url=c.toDataURL('image/jpeg',0.85); slot.b64=slot.url.split(',')[1]; tirPaintImgs();
+      };
+      img.onerror=function(){ tirImgs.splice(tirImgs.indexOf(slot),1); tirPaintImgs(); };
+      img.src=e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+  try{ if(input&&input.value!=null) input.value=''; }catch(e){}
+  tirPaintImgs();
+}
+function tirRemoveImg(i){ tirImgs.splice(i,1); tirPaintImgs(); }
+function tirPaintImgs(){
+  var box=document.getElementById('tir-thumbs'), dz=document.getElementById('tir-dropzone'); if(!box||!dz) return;
+  box.innerHTML=tirImgs.map(function(s,i){ return '<div class="tir-th">'+(s.url?'<img src="'+s.url+'" alt="Picture '+(i+1)+'">':'<div class="sp"></div>')+'<span>'+(i+1)+'</span><button title="Remove" onclick="event.stopPropagation();tirRemoveImg('+i+')">×</button></div>'; }).join('');
+  dz.querySelector('.img-drop-icon').textContent=tirImgs.length?'✅':'📊';
+  dz.querySelector('.img-drop-lbl').textContent=tirImgs.length?(tirImgs.length+' of '+TIR_MAX+' pictures'+(tirImgs.length<TIR_MAX?' — tap, drop or Ctrl+V to add another':'')):'Optional: add up to 4 pictures — chart, another timeframe, the calendar or an IQ card. Tap, drop, or Ctrl+V to paste';
 }
 function handleTirDrop(event){
-  event.preventDefault();
-  var dz=document.getElementById('tir-dropzone');
-  dz.classList.remove('dragover');
-  var file=event.dataTransfer.files[0];
-  if(file){
-    var dt=new DataTransfer();dt.items.add(file);
-    var inp=document.getElementById('tir-img');inp.files=dt.files;
-    handleTirFile(inp);
-  }
+  event.preventDefault(); document.getElementById('tir-dropzone').classList.remove('dragover');
+  handleTirFile({files:event.dataTransfer.files});
 }
+function tirPaintCtx(){
+  var el=document.getElementById('tir-ctx'); if(!el) return;
+  el.innerHTML=_tirCtx?'<span class="tir-ctx">📎 IQ card attached: <b>'+colorizeCcy(esc(_tirCtx.label))+'</b> — its scenarios, mud map and track record go in with the review <button onclick="_tirCtx=null;tirPaintCtx()" title="Detach">×</button></span>':'';
+}
+async function aiImages(prompt,imgs,opts){
+  imgs=(imgs||[]).filter(function(s){return s&&s.b64;});
+  if(imgs.length<=1) return aiImage(prompt,imgs[0]&&imgs[0].b64,imgs[0]&&imgs[0].mime,opts);
+  opts=opts||{};
+  var body={prompt:prompt,images:imgs.map(function(s){return {data:s.b64,mimeType:s.mime||'image/jpeg'};})};
+  if(opts.model) body.model=opts.model; if(opts.maxTokens) body.maxTokens=opts.maxTokens;
+  var res=await fetch(WU,{method:'POST',headers:FH_HDRS,body:JSON.stringify(body)});
+  if(!res.ok){ var ed=null; try{ ed=await res.json(); }catch(e){} throw new Error((ed&&ed.error)?ed.error:('API '+res.status)); }
+  var d=await res.json();
+  return d.text||d.content&&d.content[0]&&d.content[0].text||'No response';
+}
+/* Change-register defect (10 Dec): the pair was read from the typed text only, so a chart
+   of CHF/JPY with "why did this go down" got no market data. Read the pair off the
+   screenshot first (cheap Haiku call: the chart's title / symbol label only — no prices). */
+async function tirPairFromImage(){
+  var s=tirImgs.filter(function(x){return x.b64;})[0]; if(!s) return null;
+  try{
+    var t=await aiImage('Read ONLY the instrument symbol and the chart timeframe printed on this trading chart (title bar, symbol label or legend). Do not read prices. Reply with JSON only: {"pair":"CHFJPY or null","timeframe":"M15/H1/H4/D1/W1 or null"}',s.b64,s.mime,{model:'claude-haiku-4-5',maxTokens:120});
+    var m=String(t||'').match(/\{[\s\S]*\}/); if(!m) return null;
+    var o=JSON.parse(m[0]), p=String(o.pair||'').replace(/[^A-Za-z]/g,'').toUpperCase();
+    if(FH_PAIRS.indexOf(p)<0){ var rv=p.slice(3)+p.slice(0,3); p=FH_PAIRS.indexOf(rv)>-1?rv:null; }
+    return p?{pair:p,tf:o.timeframe&&o.timeframe!=='null'?String(o.timeframe).slice(0,6):null}:null;
+  }catch(e){ return null; }
+}
+var REV_CCY_PROXY={USD:'EURUSD',EUR:'EURUSD',GBP:'GBPUSD',JPY:'USDJPY',CHF:'USDCHF',CAD:'USDCAD',AUD:'AUDUSD',NZD:'NZDUSD'};
+
 async function revT(){
   var ti=document.getElementById('ti').value.trim();
-  if(!ti&&!tirImageB64){alert('Please describe your trade idea or upload a chart.');return;}
+  if(!ti&&!tirImgs.length&&!_tirCtx){alert('Please describe your trade idea or add a chart.');return;}
+  if(tirImgs.some(function(x){return !x.b64;})){ alert('A picture is still loading — try again in a second.'); return; }
   var btn=document.getElementById('rbtn'),out=document.getElementById('rr');
   btn.disabled=true;btn.innerHTML='<div class="sp"></div> Analysing…';
   out.innerHTML='<div class="ld"><div class="sp"></div>Reviewing your trade idea…</div>';
   try{
-    var tPair=pairInText(ti), tFacts='', tQ=revIsQuestion(ti), tMoves=[];
-    if(!tPair&&tQ){ var tc=ccyInText(ti); if(tc&&tc!=='USD') tPair=iqPairOf(tc,'USD'); }   // "why did the aud fall" → AUD/USD
+    var tSel=(document.getElementById('tir-pair')||{}).value||'';
+    var tPair=tSel||pairInText(ti), tFacts='', tQ=revIsQuestion(ti), tMoves=[], tSrc=tSel?'chosen':'typed', tTf=null, tProxy=null;
+    /* v39 — read the pair off the chart before giving up (10 Dec CHF/JPY "why did this go down") */
+    if(!tPair&&tirImgs.length){ out.innerHTML='<div class="ld"><div class="sp"></div>Reading the pair off your chart…</div>'; var rp=await tirPairFromImage(); if(rp){ tPair=rp.pair; tTf=rp.tf; tSrc='chart'; } out.innerHTML='<div class="ld"><div class="sp"></div>Reviewing your trade idea…</div>'; }
+    if(!tPair&&tQ){ var tc=ccyInText(ti); if(tc){ tPair=REV_CCY_PROXY[tc]; tProxy=tc; tSrc='currency'; } }   // "why did usd fall" → measured on EUR/USD
     if(tPair){ var tpc=await priceContext(tPair); var tLV=(await fhLevels([tPair]))[tPair]; await ensureCal();
       try{ tMoves=await revEventMoves(tPair); }catch(e){ tMoves=[]; }
-      tFacts='\n\nFACTS (measured by ForexHub — the only market data you have):\n'+(tpc||'Live price: unavailable.\n')+(tLV?levelsText(tPair,tLV):'Measured levels: unavailable.\n')+calRiskBlock(48,[tPair.slice(0,3),tPair.slice(3)],24)+revMovesText(tPair,tMoves); }
-    else tFacts='\n\nFACTS: no watchlist pair could be identified in the idea, so there is no live price, level or calendar data. Do not judge timing or levels against the market — say what is missing.';
-    var basePrompt=tQ&&tPair?('You are a professional forex trading mentor. A student asks:\n\n"'+ti+'"\n\n'+tFacts+'\n\nThis is a question about what the market did, NOT a trade idea — do not grade a setup. Answer in this exact structure:\n\n**WHAT HAPPENED**\n[2-3 sentences. Quote the measured before/after figures from the MEASURED MOVES table: price before, +15m, +60m, latest, and the first-hour range. If there is no measured table, say the move could not be measured.]\n\n**WHY**\n[3-4 bullets. Tie the move to the event(s) in the calendar block. Compare what was released with what the market expected (forecast). Explain the usual mechanics: priced-in decisions, the vote split or guidance mattering more than the headline, buy-the-rumour-sell-the-fact, the other currency of the pair. Anything that is not in the FACTS (vote split, guidance, quotes) must be labelled "if reports are right" — never state it as fact.]\n\n**WHAT IT MEANS NOW**\n[2 sentences: where price sits against the measured levels, and what would change the picture.]\n\nIf no event in the calendar block explains the move, say so plainly instead of inventing a cause.'):'You are a professional forex trading mentor. '+(ti?'A student has this trade idea:\n\n"'+ti+'"\n\n':'Analyse the chart image provided.\n\n')+tFacts+'\n\n'+'Give structured feedback:\n\n**SETUP QUALITY: [Strong/Moderate/Weak]**\n\n**What\'s good:**\n[2-3 bullet points]\n\n**Concerns:**\n[2-3 bullet points]\n\n**Risk/Reward assessment:**\n[1-2 sentences on the R:R and whether it meets minimum 1:2]\n\n**Recommendation:**\n[PROCEED / WAIT / AVOID] — brief explanation';
+      tFacts='\n\nFACTS (measured by ForexHub — the only market data you have):\n'+(tProxy?'The trader named only '+tProxy+'; it is measured here on '+slashPair(tPair)+' — answer about '+tProxy+' and say other '+tProxy+' pairs may differ.\n':'')+(tTf?'Chart timeframe (read from the chart label): '+tTf+'.\n':'')+(tpc||'Live price: unavailable.\n')+(tLV?levelsText(tPair,tLV):'Measured levels: unavailable.\n')+calRiskBlock(48,[tPair.slice(0,3),tPair.slice(3)],24)+revMovesText(tPair,tMoves); }
+    else tFacts='\n\nFACTS: no watchlist pair could be identified in the idea or read off the chart, so there is no live price, level or calendar data. Do not judge timing or levels against the market — say what is missing (choosing the pair in the Pair box fixes it).';
+    if(_tirCtx) tFacts+='\n\n'+_tirCtx.text+'\nUse this to explain WHY the trader picked these pairs: which scenario column they came from, what the actual result was, and what that column expected.';
+    var tImgNote=tirImgs.length>1?'\n\nYou have '+tirImgs.length+' pictures, in the order the trader added them (picture 1 = the main chart). Refer to them as picture 1, picture 2… where it helps.':'';
+    var basePrompt=tQ&&tPair?('You are a professional forex trading mentor talking directly to John, the trader (say "you", never "the student"). John asks:\n\n"'+ti+'"\n\n'+tFacts+tImgNote+'\n\nThis is a question about what the market did, NOT a trade idea — do not grade a setup. Answer in this exact structure:\n\n**WHAT HAPPENED**\n[2-3 sentences. Quote the measured before/after figures from the MEASURED MOVES table: price before, +15m, +60m, latest, and the first-hour range. If there is no measured table, say the move could not be measured.]\n\n**WHY**\n[3-4 bullets. Tie the move to the event(s) in the calendar block. Compare what was released with what the market expected (forecast). Explain the usual mechanics: priced-in decisions, the vote split or guidance mattering more than the headline, buy-the-rumour-sell-the-fact, the other currency of the pair. Anything that is not in the FACTS (vote split, guidance, quotes) must be labelled "if reports are right" — never state it as fact.]\n\n**WHAT IT MEANS NOW**\n[2 sentences: where price sits against the measured levels, and what would change the picture.]\n\nIf no event in the calendar block explains the move, say so plainly instead of inventing a cause.'):'You are a professional forex trading mentor talking directly to John, the trader (say "you", never "the student"). '+(ti?'John has this trade idea:\n\n"'+ti+'"\n\n':(tirImgs.length?'Analyse the chart image provided.\n\n':'Review the trade John took from the IQ card below.\n\n'))+tFacts+tImgNote+'\n\n'+'Give structured feedback:\n\n**SETUP QUALITY: [Strong/Moderate/Weak]**\n\n**What\'s good:**\n[2-3 bullet points]\n\n**Concerns:**\n[2-3 bullet points]\n\n**Risk/Reward assessment:**\n[1-2 sentences on the R:R and whether it meets minimum 1:2]\n\n**Recommendation:**\n[PROCEED / WAIT / AVOID] — brief explanation';
     /* The rule only applies to the image path — with no picture there is nothing
        to misread, and the numbers can only have come from what John typed. */
     basePrompt+=NO_INVENT_RULE+(tQ&&tPair?'':'\n· Base PROCEED / WAIT / AVOID on the FACTS: where price is now against the idea\'s levels, the measured levels, and the calendar. If the FACTS are missing, the recommendation must be WAIT and say why.')+(tMoves.length?'\n· If the idea or question touches one of the events in the MEASURED MOVES table, use those figures for what the market did — never the chart image.':'');
-    var txt=tirImageB64?await aiImage(basePrompt,tirImageB64,tirMimeType,{model:'claude-sonnet-5',maxTokens:2000}):await ai(basePrompt,null,{model:'claude-sonnet-5',maxTokens:2000,webSearch:false});
+    var txt=tirImgs.length?await aiImages(basePrompt,tirImgs,{model:'claude-sonnet-5',maxTokens:2000}):await ai(basePrompt,null,{model:'claude-sonnet-5',maxTokens:2000,webSearch:false});
     var tUnv=unverifiedFigures(txt,basePrompt);
     /* v31 — direction check against the measured moves (same checker as IQ Event review) */
     var tChk=[]; tMoves.forEach(function(x){ if(x.m){ var o={}; o[tPair]=x.m; tChk=tChk.concat(iqCheck(txt,x.ccy,o,null)); } });
@@ -5989,13 +6083,14 @@ async function revT(){
     out.innerHTML='<div id="rr-doc">'
       +'<div class="cl" style="margin-bottom:6px">Your trade idea</div>'
       +'<div class="cb" style="white-space:pre-wrap;margin-bottom:10px">'+esc(ti||'(no written setup — chart only)')+'</div>'
-      +(tirImageB64?'<div class="meta" style="margin-bottom:4px">Chart screenshot attached:</div><img alt="Attached chart" style="display:block;width:100%;max-width:640px;border-radius:8px;margin:0 0 12px" src="data:'+(tirMimeType||'image/png')+';base64,'+tirImageB64+'">':'')
+      +(_tirCtx?'<div class="meta" style="margin-bottom:6px">IQ card used: <b>'+colorizeCcy(esc(_tirCtx.label))+'</b></div>':'')
+      +(tirImgs.length?'<div class="meta" style="margin-bottom:4px">'+(tirImgs.length>1?tirImgs.length+' pictures':'Chart screenshot')+' attached:</div>'+tirImgs.map(function(x,i){return '<img alt="Picture '+(i+1)+'" style="display:block;width:100%;max-width:640px;border-radius:8px;margin:0 0 10px" src="'+x.url+'">';}).join(''):'')
       +revMovesHtml(tPair,tMoves)
       +'<div class="cl" style="margin-bottom:6px">'+(tQ&&tPair?'AI answer':'AI feedback')+'</div>'
       +'<div class="cb">'+md(txt)+'</div>'+unverifiedNote(tUnv)
       +(tChk.length?'<div class="eb" style="margin-top:8px">⚠ This answer disagrees with the measured prices: '+esc(tChk.join('; '))+'. Trust the table above.</div>':'')
       +(tIq?'<div style="margin-top:10px"><button class="btn" onclick="revOpenIq()">Open '+esc(tIq.ccy+' '+tIq.main.name)+' in IQ Event Review →</button></div>':'')
-      +'<div class="meta" style="margin-top:10px">Reviewed '+stampAEST()+' · '+(tPair?'checked against live '+slashPair(tPair)+' price, measured levels, the calendar (last 24h + next 48h)'+(tMoves.length?' and measured moves around '+tMoves.length+' event'+(tMoves.length>1?'s':''):''):'no pair recognised — no market data used')+' · ForexHub '+FH_BUILD+' · educational only, not financial advice</div>'
+      +'<div class="meta" style="margin-top:10px">Reviewed '+stampAEST()+' · '+(tPair?(tSrc==='chart'?'pair read from your chart'+(tTf?' ('+tTf+')':'')+' · ':tSrc==='currency'?tProxy+' measured on '+slashPair(tPair)+' · ':'')+'checked against live '+slashPair(tPair)+' price, measured levels, the calendar (last 24h + next 48h)'+(tMoves.length?' and measured moves around '+tMoves.length+' event'+(tMoves.length>1?'s':''):''):'no pair recognised — no market data used')+' · ForexHub '+FH_BUILD+' · educational only, not financial advice</div>'
       +'</div>'
       +'<div class="share-bar" id="rr-share" style="display:none"></div>';
     buildShareBar('rr-share','Trade idea review','#rr-doc','trade-idea-review');
@@ -7171,6 +7266,11 @@ function updatePipAccount(){
 
 /* ── Trade Planner ── */
 function initPlanner(){
+  /* v39 — Outstanding #15: Opening Balance, Pair and Lot Size stay as last set (this browser) */
+  try{ var pc=JSON.parse(LS.get('fh_planner_cfg')||'null'); if(pc){ var eb=document.getElementById('planner-bal'), ep=document.getElementById('planner-pair'), el=document.getElementById('planner-lot');
+    if(eb&&pc.bal!=null&&pc.bal!=='') eb.value=pc.bal; if(ep&&pc.pair&&FH_PAIRS.indexOf(pc.pair)>-1) ep.value=pc.pair; if(el&&pc.lot&&[].some.call(el.options,function(o){return o.value===pc.lot;})) el.value=pc.lot; } }catch(e){}
+  _plRestored=true;
+  try{ var tp=document.getElementById('tir-pair'); if(tp&&tp.options.length<2) tp.innerHTML+=FH_PAIRS.map(function(p){return '<option value="'+p+'">'+slashPair(p)+'</option>';}).join(''); }catch(e){}
   plannerData=[];
   for(var i=0;i<PLANNER_DEFAULT_ROWS;i++) plannerData.push({pips:'',ob:null,size:null,pair:null});
   renderPlannerRows();
@@ -7336,7 +7436,10 @@ function updatePlannerPair(){
   updatePlanner();
 }
 
+var _plRestored=false;
+function plannerSaveCfg(){ if(!_plRestored) return; try{ LS.set('fh_planner_cfg',JSON.stringify({bal:(document.getElementById('planner-bal')||{}).value,pair:(document.getElementById('planner-pair')||{}).value,lot:(document.getElementById('planner-lot')||{}).value})); }catch(e){} }
 function updatePlanner(){
+  plannerSaveCfg();
   var pair=(document.getElementById('planner-pair')||{}).value||'AUDUSD';
   var lot=parseInt((document.getElementById('planner-lot')||{}).value||100000);
   var balInput=((document.getElementById('planner-bal')||{}).value||'').toString().trim();
@@ -8411,8 +8514,62 @@ function smPairCheck(q){
   h+='</div><div class="meta" style="margin-top:4px">If '+a+' is above '+b+' on a timeframe, '+slashPair(p)+' rose over it — even when both bars are falling or both are rising. Gap and actual differ a little because each bar is an average of seven pairs.</div></div>';
   return h;
 }
+/* v39 — Outstanding #13 "Currency position by timeframe" (Amendments\Currency Position by
+   Timeframe.docx, 1 Dec): the 8 currencies ranked 1–8 on Weekly, Daily, 4H and 1H, left to
+   right, each in its own colour with ↗ ↘ → to the next timeframe, plus a path chart joining
+   each currency across the timeframes. Same averages as the strength grid; no AI. */
+function smRankKey(q,key){
+  var res={}; SM_CCYS.forEach(function(c){res[c]={c:c,sum:0,n:0};});
+  FH_PAIRS.forEach(function(p){ var d=q&&q[p]; if(!d||d[key]==null||!isFinite(d[key])) return; var v=+d[key];
+    var a=res[p.slice(0,3)], b=res[p.slice(3,6)]; if(a){a.sum+=v;a.n++;} if(b){b.sum-=v;b.n++;} });
+  var list=SM_CCYS.map(function(c){return res[c];}).filter(function(r){return r.n>=4;}).map(function(r){return {c:r.c,s:r.sum/r.n};});
+  if(list.length<8) return null;
+  list.sort(function(x,y){return y.s-x.s;});
+  return list.map(function(x){return x.c;});
+}
+function smRankCols(q){
+  var any24=FH_PAIRS.some(function(p){return q[p]&&q[p].t24!=null;});
+  var cols=[{l:'Weekly',k:'tw'},{l:any24?'Daily (24h)':'Daily ('+smWinShort('day').toLowerCase()+')',k:any24?'t24':'chg'},{l:'4hr',k:'t4h'},{l:'1hr',k:'t1h'}];
+  return cols.map(function(c){ c.r=smRankKey(q,c.k); return c; }).filter(function(c){return c.r;});
+}
+function smRankTf(q){
+  var cols=smRankCols(q); if(cols.length<2) return '';
+  var arrow=function(ci,c){ if(ci>=cols.length-1) return ''; var a=cols[ci].r.indexOf(c), b=cols[ci+1].r.indexOf(c);
+    return b<a?'<i class="up">↗</i>':b>a?'<i class="dn">↘</i>':'<i class="fl">→</i>'; };
+  var h='<div class="cl" style="margin:16px 0 6px">Currency position by timeframe</div>'
+    +'<div class="meta" style="margin:0 0 8px">Rank 1 = strongest. Follow each colour left to right; the arrow shows where it goes on the next timeframe: ↗ up, ↘ down, → level.</div>'
+    +'<div class="rk-wrap"><table class="rk-t"><tr><th>Rank</th>'+cols.map(function(c){return '<th>'+esc(c.l)+'</th>';}).join('')+'</tr>';
+  for(var i=0;i<8;i++){
+    h+='<tr><td class="rk-n">'+(i+1)+'</td>'+cols.map(function(c,ci){ var cc=c.r[i]; return '<td>'+smCcyLbl(cc)+' '+arrow(ci,cc)+'</td>'; }).join('')+'</tr>';
+  }
+  h+='</table>';
+  /* path chart */
+  var W=420,H=250,padL=26,padR=40,padT=22,padB=10, cw=(W-padL-padR)/Math.max(1,cols.length-1), rh=(H-padT-padB)/7;
+  var X=function(ci){return padL+ci*cw;}, Y=function(r){return padT+r*rh;};
+  var s='<svg class="rk-svg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Path chart of currency rank by timeframe">';
+  for(var r=0;r<8;r++) s+='<line x1="'+padL+'" x2="'+(W-padR)+'" y1="'+Y(r)+'" y2="'+Y(r)+'" stroke="var(--bd)" stroke-width="1"/><text x="'+(padL-12)+'" y="'+(Y(r)+4)+'" font-size="10" fill="var(--mt)" text-anchor="middle">'+(r+1)+'</text>';
+  cols.forEach(function(c,ci){ s+='<text x="'+X(ci)+'" y="12" font-size="10.5" fill="var(--mt)" text-anchor="middle">'+esc(c.l.replace(/ \(.*\)$/,''))+'</text>'; });
+  SM_CCYS.forEach(function(cc){
+    var col=ccyCol(cc), pts=cols.map(function(c,ci){return X(ci)+','+Y(c.r.indexOf(cc));});
+    s+='<polyline points="'+pts.join(' ')+'" fill="none" stroke="'+col+'" stroke-width="2.5" stroke-linejoin="round" opacity="0.9"/>';
+    cols.forEach(function(c,ci){ s+='<circle cx="'+X(ci)+'" cy="'+Y(c.r.indexOf(cc))+'" r="4" fill="'+col+'"/>'; });
+    s+='<text x="'+(X(cols.length-1)+8)+'" y="'+(Y(cols[cols.length-1].r.indexOf(cc))+4)+'" font-size="11" font-weight="700" fill="'+col+'">'+cc+'</text>';
+  });
+  s+='</svg>';
+  h+=s+'</div>';
+  /* plain read */
+  var first=cols[0].r, last=cols[cols.length-1].r, notes=[];
+  SM_CCYS.forEach(function(cc){ var a=first.indexOf(cc), b=last.indexOf(cc);
+    if(a<=2&&b>=5) notes.push(cc+' strong on the '+cols[0].l.toLowerCase()+' but near the bottom on '+cols[cols.length-1].l+' — turning, or a dip to buy');
+    else if(a>=5&&b<=2) notes.push(cc+' weak on the '+cols[0].l.toLowerCase()+' but near the top on '+cols[cols.length-1].l+' — a bounce, or the start of a turn');
+    else if(cols.every(function(c){return c.r.indexOf(cc)<=1;})) notes.push(cc+' top two on every timeframe');
+    else if(cols.every(function(c){return c.r.indexOf(cc)>=6;})) notes.push(cc+' bottom two on every timeframe'); });
+  h+='<div class="meta" style="margin-top:6px">'+(notes.length?colorizeCcy(esc(notes.join(' · '))):'No currency is clearly turning between the higher and lower timeframes right now.')+'</div>';
+  return h;
+}
+
 function smFull(q){
-  var h=smGrid(q)+smPairCheck(q);
+  var h=smGrid(q)+smRankTf(q)+smPairCheck(q);
   var w=smSortWin(), r=smCompute(q,w), key=SM_WINS[w].k;
   var mv=FH_PAIRS.filter(function(p){return q[p]&&q[p][key]!=null;}).map(function(p){return {p:p,v:+q[p][key]};})
     .sort(function(a,b){return Math.abs(b.v)-Math.abs(a.v);}).slice(0,6);
@@ -8839,7 +8996,7 @@ function iqHistTag(s){
   var m={better:['iq-up','beat'],worse:['iq-dn','miss'],inline:['iq-flat','in line'],pending:['iq-flat','due'],noforecast:['iq-flat','no forecast']}[s]||['iq-flat',s||'—'];
   return '<span class="'+m[0]+'" style="font-weight:700">'+m[1]+'</span>';
 }
-function iqHistPip(v){ if(v==null) return '<span class="iq-flat">—</span>'; var c=v>0?'iq-up':v<0?'iq-dn':'iq-flat'; return '<span class="'+c+'">'+(v>0?'+':'')+v+'</span>'; }
+function iqHistPip(v){ if(v==null) return '<span class="iq-flat">—</span>'; v=Math.round(v*10)/10; var c=v>0?'iq-up':v<0?'iq-dn':'iq-flat'; return '<span class="'+c+'">'+(v>0?'+':'')+v+'</span>'; }
 function iqHDate(at){ return String(fhDate(new Date(at*1000),{weekday:'short',day:'2-digit',month:'short'})).replace(/,? \d{4}$/,''); }
 function iqHistReact(m){ if(!m) return null; return m.c15!=null?m.c15:m.ccy1; }
 function iqHistVerdict(rel,pair){
@@ -8877,43 +9034,21 @@ async function iqLoadHist(ev,months){
   }catch(e){ box.innerHTML='<div class="card"><div class="cl">Track record &amp; linked events</div><div class="meta">Not available for this event: '+esc(String(e.message||e))+'.</div></div>'; _iqHist=null; return; }
   var lv={}; try{ lv=await fhLevels(j.pairs.slice(0,2)); }catch(e){}
   _iqHist={ev:ev,j:j,lv:lv};
-  box.innerHTML=renderIqHist(ev,j,lv);
+  iqPaintHist();
 }
-function iqHistPick(){ if(_iqHist) document.getElementById('iq-o-hist').innerHTML=renderIqHist(_iqHist.ev,_iqHist.j,_iqHist.lv); }
+function iqHistPick(){ iqPaintHist(); }
 /* "Possible outcomes could be… based on…" — every number from the tables below. */
 function iqHistOutlook(ev,j,lv){
-  var ccy=ev.ccy, rows=j.rows||[], p1=j.pairs[0], p2=j.pairs[1];
-  var nx=j.mode==='linked'?(j.next&&j.next.main):(j.trackNext||(j.next&&j.next.main));
-  var mainName=rows.length?rows[rows.length-1].main.title:ev.name;
-  var useRows=(j.mode==='linked'||j.mode==='bundle')?rows.map(function(r){return r.main;}):(j.track||[]);
-  var tally=function(kind){ var rs=useRows.filter(function(r){return r.surprise===kind&&r.moves&&r.moves[p1];});
-    var spike=[],h1=[],kept=0; rs.forEach(function(r){ var m=r.moves[p1]; var ccyUp=kind==='better', pairUp=(p1.indexOf(ccy)===0)===ccyUp;
-      spike.push(Math.abs((pairUp?m.up:m.down)||0)); if(m.ccy1!=null) h1.push(m.ccy1); if(m.ccy1!=null&&m.ccy4!=null&&Math.abs(m.ccy4)>=Math.abs(m.ccy1)*0.5&&m.ccy4*m.ccy1>0) kept++; });
-    var avg=function(a){ return a.length?Math.round(a.reduce(function(s,x){return s+x;},0)/a.length):null; };
-    return {n:rs.length,spike:avg(spike),h1:avg(h1),kept:kept}; };
-  var B=tally('better'), W=tally('worse'), N=useRows.filter(function(r){return r.actual!=null;}).length, I=useRows.filter(function(r){return r.surprise==='inline';}).length;
-  var dirWord=function(pair,ccyUp){ return (pair.indexOf(ccy)===0)===ccyUp?'up':'down'; };
-  var lvTxt=function(pair,ccyUp){ var t=iqHistLevels(pair,lv[pair],(pair.indexOf(ccy)===0)===ccyUp); return t?' toward '+t:''; };
+  var C=iqHistCases(ev,j,lv);
   var card=function(title,col,body){ return '<div class="iq-scn-card" style="border-color:'+col+'"><div class="iq-scn-t">'+title+'</div><div style="font-size:12.5px;line-height:1.5">'+body+'</div></div>'; };
-  var based=function(T,kind){ if(!T.n) return 'Based on: no '+kind+' in the last '+N+' releases, so there is no measured history for this case.';
-    return 'Based on: '+T.n+' of the last '+N+' releases were a '+kind+'. '+slashPair(p1)+' then ran about '+(T.spike!=null?T.spike:'—')+' pips at the extreme of the first hour'+(T.h1!=null?' ('+(T.h1>0?'+':'')+T.h1+' pips in '+ccy+' terms after 1h)':'')+'; the move held at least half its size after 4h '+T.kept+' of '+T.n+' times.'; };
-  var two=function(up){ return slashPair(p1)+' '+dirWord(p1,up)+lvTxt(p1,up)+(p2?', '+slashPair(p2)+' '+dirWord(p2,up)+lvTxt(p2,up):''); };
   var h='<div class="iq-scn" style="grid-template-columns:repeat(auto-fit,minmax(250px,1fr));margin-top:6px">';
-  h+=card('If stronger than forecast','rgba(74,222,128,0.35)','Possible outcome could be '+ccy+' firming: '+two(true)+'.<div class="meta" style="margin:4px 0 0">'+based(B,'beat')+'</div>');
-  h+=card('If in line','var(--bd)','Possible outcome could be little lasting direction from the release itself — the prior trend and anything released at the same time take over.<div class="meta" style="margin:4px 0 0">Based on: '+I+' of the last '+N+' releases were in line.</div>');
-  h+=card('If weaker than forecast','rgba(248,113,113,0.35)','Possible outcome could be '+ccy+' softening: '+two(false)+'.<div class="meta" style="margin:4px 0 0">'+based(W,'miss')+'</div>');
+  h+=card('If stronger than forecast','rgba(74,222,128,0.35)',C.better+'<div class="meta" style="margin:4px 0 0">'+C.betterBased+'</div>');
+  h+=card('If in line','var(--bd)',C.inline+'<div class="meta" style="margin:4px 0 0">'+C.inlineBased+'</div>');
+  h+=card('If weaker than forecast','rgba(248,113,113,0.35)',C.worse+'<div class="meta" style="margin:4px 0 0">'+C.worseBased+'</div>');
   h+='</div>';
-  var inv=[]; [p1,p2].forEach(function(p){ if(!p||!lv[p]) return; var a=iqHistLevels(p,lv[p],true), b=iqHistLevels(p,lv[p],false);
-    if(a&&b) inv.push(slashPair(p)+': an "up" read is in doubt if price closes back below '+b+'; a "down" read is in doubt above '+a+'.'); });
-  if(inv.length) h+='<div class="meta" style="margin:8px 0 0"><b>Bias wrong if</b> (measured levels at '+esc(fhClock())+'): '+inv.map(esc).join(' ')+'</div>';
-  if(j.mode==='linked'){
-    var both=rows.filter(function(r){return r.lead&&(r.lead.surprise==='better'||r.lead.surprise==='worse')&&(r.main.surprise==='better'||r.main.surprise==='worse');});
-    var agree=both.filter(function(r){return r.lead.surprise===r.main.surprise;}).length, cur=j.next&&j.next.lead;
-    h+='<div class="cb" style="margin-top:10px">'+(cur&&cur.actual!=null?'This time the lead release ('+esc(cur.title)+') was a <b>'+(cur.surprise==='better'?'beat':cur.surprise==='worse'?'miss':'in-line result')+'</b> ('+iqHistNum(cur.actual,cur)+' vs '+iqHistNum(cur.forecast,cur)+' forecast). ':'')
-      +'In the last '+rows.length+' cycles the lead and '+esc(mainName)+' both surprised '+both.length+' time'+(both.length===1?'':'s')+' and pointed the same way '+agree+' of '+both.length+'. '
-      +(both.length<4?'That is too few to lean on — treat the lead as a hint, not a forecast.':(agree/both.length>=0.7?'That is a useful hint, still not a forecast.':'That is close to a coin-flip — don\'t read the lead as a forecast.'))+'</div>';
-  }
-  return '<div class="cl" style="margin-top:4px">Possible outcomes'+(nx?' — '+esc(nx.title)+', '+esc(fhDate(new Date(nx.at*1000),{weekday:'short',day:'2-digit',month:'short'})+' '+fhClock(nx.at*1000))+(nx.forecast!=null?' · forecast '+iqHistNum(nx.forecast,nx):''):'')+'</div>'+h;
+  if(C.bias) h+='<div class="meta" style="margin:8px 0 0">'+C.bias+'</div>';
+  if(C.lead) h+='<div class="cb" style="margin-top:10px">'+C.lead+'</div>';
+  return '<div class="cl" style="margin-top:4px">'+C.title+'</div>'+h;
 }
 /* summary handed to the AI outlook so its read sits on the measured history */
 function iqHistPrompt(){
@@ -8924,12 +9059,13 @@ function iqHistPrompt(){
   if(!lines.length) return '';
   return '\n\nMEASURED HISTORY (real releases and real price moves — stay consistent with these; if the usual reaction has been unreliable, say so in the caveats):\n'+lines.join('\n');
 }
-function renderIqHist(ev,j,lv){
+function renderIqHist(ev,j,lv,opt){
+  opt=opt||{};
   var col=ccyCol(ev.ccy), p1=j.pairs[0], p2=j.pairs[1];
-  var h='<div class="card" id="iq-h-doc"><div class="iq-hdr"><div style="font-family:\'Syne\',sans-serif;font-weight:700;font-size:15px">Track record &amp; linked events</div><span class="iq-badge" style="background:'+col+'22;color:'+col+';border:1px solid '+col+'55">'+esc(ev.ccy)+'</span>'
+  var h='<div class="card'+(opt.evidence?' iq-evid':'')+'" id="iq-h-doc"><div class="iq-hdr"><div style="font-family:\'Syne\',sans-serif;font-weight:700;font-size:15px">'+(opt.evidence?'The evidence — past releases':'Track record &amp; linked events')+'</div><span class="iq-badge" style="background:'+col+'22;color:'+col+';border:1px solid '+col+'55">'+esc(ev.ccy)+'</span>'
     +(j.family?'<span class="meta" style="margin:0">'+esc(j.family.label)+'</span>':'')
     +'<select class="iq-sel" id="iq-h-months" style="width:140px;margin-left:auto" onchange="iqLoadHist(_iqHist&&_iqHist.ev,Number(this.value))">'+[4,6,9].map(function(m){return '<option value="'+m+'"'+(m===j.months?' selected':'')+'>Last '+m+' months</option>';}).join('')+'</select></div>';
-  h+=iqHistOutlook(ev,j,lv);
+  if(!opt.evidence) h+=iqHistOutlook(ev,j,lv);
   if((j.mode==='linked'||j.mode==='bundle')&&j.rows&&j.rows.length){
     h+='<div class="cl" style="margin-top:14px">'+(j.mode==='linked'?'Each cycle — the lead release, then the main one':'Each release — the headline and the figures released with it')+'</div><div style="overflow-x:auto"><table class="iq-htab"><tr><th>Month</th>'+(j.mode==='linked'?'<th>Lead</th><th>'+slashPair(p1)+' 1h</th>':'')+'<th>Main release</th><th>Released with it</th><th>'+slashPair(p1)+' 1st hr range</th><th>'+slashPair(p1)+' 1h / 4h</th>'+(p2?'<th>'+slashPair(p2)+' 1h / 4h</th>':'')+'</tr>';
     j.rows.forEach(function(r){
@@ -8964,11 +9100,215 @@ function renderIqHist(ev,j,lv){
   h+='<div class="map-src" style="text-align:left">Pips are price changes on the pair (+ = pair up). Calendar figures: TradingView. Prices: Yahoo — 15-min bars for the last ~58 days, 1-hour bars before that (marked ≈). Measured history, not a prediction: past reactions fail when other news dominates. Educational only.'+(j.cached?' · cached':'')+'</div></div>';
   return h;
 }
+/* ══ v39 (17 Dec 2026) — Market IQ Outlook as ONE document ══════════════
+   17 Dec chat (AU Employment Change PDF): the outlook printed fine but read
+   as two documents — the AI outlook first, then the measured track record —
+   saying stronger / in line / weaker three times, and the AI contradicted the
+   measured table ("EUR/AUD has shown the largest reaction" when GBP/AUD
+   averaged 39p vs 30p) and led with pairs that have no track record.
+   Now: verdict line → today so far (Outstanding #6) → three merged outcome
+   columns (measured + AI) → mud map with each pair's track record → notes →
+   the evidence tables. Same order on screen and in print. */
+function iqRolloverTs(){ var now=Date.now(), m=(fhMinutesOfDay(now)-rolloverLocalMin()+1440)%1440; return now-m*60000-(new Date(now).getSeconds()*1000); }
+function iqHistTally(ev,j){
+  var ccy=ev.ccy, rows=j.rows||[], p1=j.pairs[0], p2=j.pairs[1];
+  var nx=j.mode==='linked'?(j.next&&j.next.main):(j.trackNext||(j.next&&j.next.main));
+  var useRows=(j.mode==='linked'||j.mode==='bundle')?rows.map(function(r){return r.main;}):(j.track||[]);
+  var tally=function(kind){ var rs=useRows.filter(function(r){return r.surprise===kind&&r.moves&&r.moves[p1];});
+    var spike=[],h1=[],kept=0; rs.forEach(function(r){ var m=r.moves[p1]; var ccyUp=kind==='better', pairUp=(p1.indexOf(ccy)===0)===ccyUp;
+      spike.push(Math.abs((pairUp?m.up:m.down)||0)); if(m.ccy1!=null) h1.push(m.ccy1); if(m.ccy1!=null&&m.ccy4!=null&&Math.abs(m.ccy4)>=Math.abs(m.ccy1)*0.5&&m.ccy4*m.ccy1>0) kept++; });
+    var avg=function(a){ return a.length?Math.round(a.reduce(function(s,x){return s+x;},0)/a.length):null; };
+    return {n:rs.length,spike:avg(spike),h1:avg(h1),kept:kept}; };
+  return {p1:p1,p2:p2,nx:nx,rows:rows,useRows:useRows,B:tally('better'),W:tally('worse'),
+    N:useRows.filter(function(r){return r.actual!=null;}).length,I:useRows.filter(function(r){return r.surprise==='inline';}).length,
+    mainName:rows.length?rows[rows.length-1].main.title:ev.name};
+}
+/* The measured pieces of each outcome, as HTML fragments (no AI). */
+function iqHistCases(ev,j,lv){
+  var ccy=ev.ccy, T=iqHistTally(ev,j), p1=T.p1, p2=T.p2, N=T.N;
+  var dirWord=function(pair,ccyUp){ return (pair.indexOf(ccy)===0)===ccyUp?'up':'down'; };
+  var lvTxt=function(pair,ccyUp){ var t=iqHistLevels(pair,lv[pair],(pair.indexOf(ccy)===0)===ccyUp); return t?' toward '+t:''; };
+  var based=function(X,kind){ if(!X.n) return 'Based on: no '+kind+' in the last '+N+' releases, so there is no measured history for this case.';
+    return 'Based on: '+X.n+' of the last '+N+' releases were a '+kind+'. '+slashPair(p1)+' then ran about '+(X.spike!=null?X.spike:'—')+' pips at the extreme of the first hour'+(X.h1!=null?' ('+(X.h1>0?'+':'')+X.h1+' pips in '+ccy+' terms after 1h)':'')+'; the move held at least half its size after 4h '+X.kept+' of '+X.n+' times.'; };
+  var two=function(up){ return slashPair(p1)+' '+dirWord(p1,up)+lvTxt(p1,up)+(p2?', '+slashPair(p2)+' '+dirWord(p2,up)+lvTxt(p2,up):''); };
+  var c={T:T};
+  c.better='Possible outcome could be '+ccy+' firming: '+two(true)+'.'; c.betterBased=based(T.B,'beat');
+  c.inline='Possible outcome could be little lasting direction from the release itself — the prior trend and anything released at the same time take over.'; c.inlineBased='Based on: '+T.I+' of the last '+N+' releases were in line.';
+  c.worse='Possible outcome could be '+ccy+' softening: '+two(false)+'.'; c.worseBased=based(T.W,'miss');
+  var inv=[]; [p1,p2].forEach(function(p){ if(!p||!lv[p]) return; var a=iqHistLevels(p,lv[p],true), b=iqHistLevels(p,lv[p],false);
+    if(a&&b) inv.push(slashPair(p)+': an "up" read is in doubt if price closes back below '+b+'; a "down" read is in doubt above '+a+'.'); });
+  c.bias=inv.length?'<b>Bias wrong if</b> (measured levels at '+esc(fhClock())+'): '+inv.map(esc).join(' '):'';
+  c.lead='';
+  if(j.mode==='linked'){
+    var rows=T.rows, both=rows.filter(function(r){return r.lead&&(r.lead.surprise==='better'||r.lead.surprise==='worse')&&(r.main.surprise==='better'||r.main.surprise==='worse');});
+    var agree=both.filter(function(r){return r.lead.surprise===r.main.surprise;}).length, cur=j.next&&j.next.lead;
+    c.lead=(cur&&cur.actual!=null?'This time the lead release ('+esc(cur.title)+') was a <b>'+(cur.surprise==='better'?'beat':cur.surprise==='worse'?'miss':'in-line result')+'</b> ('+iqHistNum(cur.actual,cur)+' vs '+iqHistNum(cur.forecast,cur)+' forecast). ':'')
+      +'In the last '+rows.length+' cycles the lead and '+esc(T.mainName)+' both surprised '+both.length+' time'+(both.length===1?'':'s')+' and pointed the same way '+agree+' of '+both.length+'. '
+      +(both.length<4?'That is too few to lean on — treat the lead as a hint, not a forecast.':(agree/both.length>=0.7?'That is a useful hint, still not a forecast.':'That is close to a coin-flip — don\'t read the lead as a forecast.'));
+  }
+  c.title='Possible outcomes'+(T.nx?' — '+esc(T.nx.title)+', '+esc(fhDate(new Date(T.nx.at*1000),{weekday:'short',day:'2-digit',month:'short'})+' '+fhClock(T.nx.at*1000))+(T.nx.forecast!=null?' · forecast '+iqHistNum(T.nx.forecast,T.nx):''):'');
+  return c;
+}
+/* One-line verdict from the measured history: does a beat / miss stick, and which pairs react. */
+function iqHistVerdictLine(ev,j){
+  var T=iqHistTally(ev,j), p1=T.p1, bits=[];
+  var word=function(X){ if(X.n<2) return null; var r=X.kept/X.n; return r>=0.67?'stuck':r<=0.34?'faded':'held about half the time'; };
+  var wb=word(T.B), ww=word(T.W);
+  var head=[]; if(ww) head.push('Misses '+ww); if(wb) head.push('beats '+wb);
+  if(head.length){ var h=head.join(', '); bits.push('<b>'+h.charAt(0).toUpperCase()+h.slice(1)+'.</b>');
+    var d=[]; if(T.W.n) d.push('after a miss '+slashPair(p1)+' held at least half its first-hour move at 4h '+T.W.kept+' of '+T.W.n+' times'); if(T.B.n) d.push('after a beat '+T.B.kept+' of '+T.B.n);
+    if(d.length){ var dj=d.join('; '); bits.push(dj.charAt(0).toUpperCase()+dj.slice(1)+'.'); } }
+  var track=(j.track||[]).filter(function(r){return r.actual!=null;});
+  if(track.length){ var sc=iqHistScore(track,j.pairs), good=sc.filter(function(s){return s.n>=4&&s.rate>0.5;});
+    bits.push(good.length?'Most reliable pairs: <b>'+good.slice(0,2).map(function(s){return slashPair(s.pair)+' ('+s.e+' of '+s.n+')';}).join(', ')+'</b>.':'<b>No pair has reacted reliably</b> to this release on its own.'); }
+  var last=track.slice(-2).map(function(r){return r.surprise==='better'?'beat':r.surprise==='worse'?'miss':'in line';});
+  if(last.length===2) bits.push('Last two: '+last.join(', ')+'.');
+  return colorizeCcy(bits.join(' '));
+}
+/* Track-record figures for the AI prompt, so its pairs and claims sit on the table. */
+function iqHistScorePrompt(){
+  if(!_iqHist) return '';
+  var j=_iqHist.j, ev=_iqHist.ev, track=(j.track||[]).filter(function(r){return r.actual!=null;}); if(!track.length) return '';
+  var sc=iqHistScore(track,j.pairs), T=iqHistTally(ev,j);
+  var lines=sc.map(function(s){ return slashPair(s.pair)+': moved the expected way '+s.e+' of '+s.n+', flat '+s.f+', wrong '+s.w+', average size '+(s.avg!=null?s.avg+' pips':'—'); });
+  var good=sc.filter(function(s){return s.n>=4&&s.rate>0.5;}).map(function(s){return slashPair(s.pair);});
+  var bySize=sc.filter(function(s){return s.avg!=null;}).slice().sort(function(a,b){return b.avg-a.avg;});
+  return '\n\nMEASURED TRACK RECORD — the same '+track.length+' releases, scored per pair at +15 min:\n'+lines.join('\n')
+    +'\nMost reliable: '+(good.join(', ')||'none (no pair over half)')+'. Largest average reaction: '+(bySize[0]?slashPair(bySize[0].pair)+' ('+bySize[0].avg+' pips)':'—')+'.'
+    +'\nAfter a beat '+slashPair(T.p1)+' kept at least half its first-hour move at 4h '+T.B.kept+' of '+T.B.n+' times; after a miss '+T.W.kept+' of '+T.W.n+'.'
+    +'\nRULES FOR THESE FIGURES: (1) the mudMap must list these '+sc.length+' measured pairs first (add at most one other pair); (2) firstOrder should use measured pairs, most reliable first; (3) never say a pair reacts most, least or most reliably unless the table above says so — quote the table; (4) if beats and misses behave differently (one sticks, one fades) say so in the caveats.';
+}
+/* ── Today so far (Outstanding #6) ─────────────────────────────────── */
+async function iqTodayData(ev,pairs){
+  var q={},L={};
+  try{ q=await liveQuotes(pairs,{allowStale:true}); }catch(e){}
+  try{ L=await fhLevels(pairs); }catch(e){}
+  try{ await ensureCal(); }catch(e){}
+  var from=iqRolloverTs(), now=Date.now(), ccys={};
+  pairs.forEach(function(p){ ccys[p.slice(0,3)]=1; ccys[p.slice(3,6)]=1; });
+  var evs=(_calAll||[]).filter(function(e){ return (e.imp==='high'||e.imp==='med')&&e.ts>=from&&e.ts<=now&&ccys[e.ccy]&&!(e.ccy===ev.ccy&&ev.ts&&Math.abs(e.ts-ev.ts)<60000); })
+    .sort(function(a,b){return a.ts-b.ts;});
+  return {q:q,L:L,evs:evs,from:from,at:now};
+}
+function iqTodayPairs(ev,j){
+  var out=[], add=function(p){ p=String(p||'').replace(/[^A-Za-z]/g,'').toUpperCase(); if(p.length===6&&FH_PAIRS.indexOf(p)>-1&&out.indexOf(p)<0) out.push(p); };
+  (j.mudMap||[]).forEach(function(m){add(m.pair);});
+  (j.scenarios||[]).forEach(function(s){ (s.firstOrder||[]).concat(s.secondOrder||[]).forEach(function(p){add(p.pair);}); });
+  return out.slice(0,10);
+}
+function iqTodayRow(ev,j,T,p){
+  var d=T.q[p], L=T.L[p]; if(!d||d.chg==null) return null;
+  var pips=smPips(p,+d.chg,T.q), atr=L&&L.atrPips?Math.round(L.atrPips):null, x=atr&&pips!=null?Math.abs(pips)/atr:null;
+  var mm=(j.mudMap||[]).filter(function(m){return String(m.pair||'').replace(/[^A-Za-z]/g,'').toUpperCase()===p;})[0], warn=[];
+  if(mm&&pips!=null&&atr){ [['stronger','stronger'],['weaker','weaker']].forEach(function(k){ var v=String(mm[k[0]]||''), dd=v.indexOf('▲')>-1?1:v.indexOf('▼')>-1?-1:0;
+      if(dd&&dd*pips<0&&Math.abs(pips)>=0.5*atr) warn.push('a "'+k[1]+'" '+(dd>0?'up':'down')+'-read fights today\'s '+(pips>0?'+':'−')+Math.abs(pips)+'p'); }); }
+  var others=[p.slice(0,3),p.slice(3,6)].filter(function(c){return c!==ev.ccy;});
+  var news=T.evs.filter(function(e){return others.indexOf(e.ccy)>-1;});
+  return {p:p,pips:pips,atr:atr,x:x,warn:warn,news:news};
+}
+function iqTodayHtml(ev,j,T){
+  if(!T) return '';
+  var pairs=iqTodayPairs(ev,j), rows=pairs.map(function(p){return iqTodayRow(ev,j,T,p);}).filter(Boolean);
+  if(!rows.length) return '';
+  var h='<div class="card iq-today"><div class="cl">Today so far · since the '+esc(rolloverLabel())+' rollover, measured '+esc(fhClock(T.at))+'</div>'
+    +'<div class="meta" style="margin:0 0 6px">What each pair has already done before the release, against its normal daily range (ATR). A trade that fights a move of more than half the range is swimming upstream.</div>'
+    +'<table class="iq-htab iq-today-t"><tr><th>Pair</th><th>Today</th><th>× daily range</th><th>Its own news today</th><th>Check</th></tr>';
+  rows.forEach(function(r){
+    var big=r.x!=null&&r.x>=0.5;
+    h+='<tr><td>'+colorizeCcy('<b>'+slashPair(r.p)+'</b>')+'</td><td>'+(r.pips!=null?'<b class="'+(r.pips>0?'iq-up':r.pips<0?'iq-dn':'iq-flat')+'">'+(r.pips>0?'▲ +':r.pips<0?'▼ −':'▬ ')+Math.abs(r.pips)+'p</b>':'—')+'</td>'
+      +'<td>'+(r.x!=null?'<span class="'+(big?'iq-warn':'iq-flat')+'">'+r.x.toFixed(1)+'×</span> <span class="meta" style="margin:0">(ATR '+r.atr+'p)</span>':'—')+'</td>'
+      +'<td class="wr">'+(r.news.length?r.news.map(function(e){return colorizeCcy(esc(e.ccy+' '+e.name+' '+fhClock(e.ts)))+(e.actual?' <b>'+esc(e.actual)+'</b>'+(e.forecast&&e.forecast!=='—'?' vs '+esc(e.forecast):''):'');}).join('<br>'):'<span class="iq-flat">none</span>')+'</td>'
+      +'<td class="wr">'+(r.warn.length?'<span class="iq-warn">⚠ '+esc(r.warn.join('; '))+'</span>':big?'<span class="iq-warn">Already a big day — expect less room</span>':'<span class="iq-flat">—</span>')+'</td></tr>';
+  });
+  h+='</table>';
+  var own=T.evs.filter(function(e){return e.ccy===ev.ccy;});
+  if(own.length) h+='<div class="meta" style="margin:6px 0 0">'+esc(ev.ccy)+' news earlier today: '+own.map(function(e){return esc(e.name+' '+fhClock(e.ts))+(e.actual?' '+esc(e.actual)+(e.forecast&&e.forecast!=='—'?' vs '+esc(e.forecast):''):'');}).join(' · ')+'</div>';
+  h+='<div class="cb" style="margin-top:6px;font-size:12.5px">If the print is <b>in line</b>, the crosses follow their own drivers — the moves and news above — not the '+esc(ev.ccy)+' data.</div></div>';
+  return h;
+}
+/* ── The merged document ───────────────────────────────────────────── */
+function iqMudTrack(sc,pair){
+  var p=String(pair||'').replace(/[^A-Za-z]/g,'').toUpperCase(), s=(sc||[]).filter(function(x){return x.pair===p;})[0];
+  if(!s||!s.n) return '<span class="iq-flat">no record</span>';
+  return '<span class="'+(s.rate>0.5?'iq-up':'iq-flat')+'" style="font-weight:700">'+s.e+' of '+s.n+'</span> <span class="meta" style="margin:0">· '+(s.avg!=null?s.avg+'p':'—')+'</span>';
+}
+function renderIqDoc(ev,j,H,T){
+  var col=ccyCol(ev.ccy), hasH=!!(H&&H.ev===ev), C=hasH?iqHistCases(ev,H.j,H.lv):null;
+  var track=hasH?(H.j.track||[]).filter(function(r){return r.actual!=null;}):[], sc=track.length?iqHistScore(track,H.j.pairs):null;
+  var fc=ev.forecast&&ev.forecast!=='—'?ev.forecast:(C&&C.T.nx&&C.T.nx.forecast!=null?iqHistNum(C.T.nx.forecast,C.T.nx):'');
+  /* 1 · header + verdict */
+  var h='<div class="card"><div class="iq-hdr"><span class="cal-imp-badge '+(ev.imp||'low')+'">'+(ev.imp==='high'?'HIGH':ev.imp==='med'?'MED':'LOW')+'</span><span class="iq-badge" style="background:'+col+'22;color:'+col+';border:1px solid '+col+'55">'+esc(ev.ccy)+'</span><div style="font-family:\'Syne\',sans-serif;font-weight:700;font-size:16px">'+esc(j.event||ev.name)+'</div>'+(ev.ts?'<span class="meta" style="margin:0">'+esc(fhDate(new Date(ev.ts),{weekday:'short',day:'2-digit',month:'short'})+' '+fhClock(ev.ts))+(fc?' · forecast '+esc(fc):'')+(ev.prev&&ev.prev!=='—'?' · previous '+esc(ev.prev):'')+'</span>':'')+'</div>';
+  if(hasH) h+='<div class="iq-verdict">'+iqHistVerdictLine(ev,H.j)+'</div>';
+  h+='<div class="cb">'+colorizeCcy(esc(j.whyItMatters||''))+'</div>';
+  h+='<div class="iq-gb"><div><b class="iq-up">Good for '+esc(ev.ccy)+':</b> '+colorizeCcy(esc(j.goodFor||''))+'</div><div><b class="iq-dn">Bad for '+esc(ev.ccy)+':</b> '+colorizeCcy(esc(j.badFor||''))+'</div></div></div>';
+  /* 2 · today so far */
+  h+=iqTodayHtml(ev,j,T);
+  /* 3 · three outcomes, measured + AI in one column each */
+  var sc3=j.scenarios||[], cols=[['rgba(74,222,128,0.45)','better'],['var(--bd2)','inline'],['rgba(248,113,113,0.45)','worse']];
+  h+='<div class="card"><div class="cl">'+(C?C.title:'Outcomes')+'</div><div class="iq-scn iq-scn3">';
+  [0,1,2].forEach(function(i){ var s=sc3[i]||{}, k=cols[i][1];
+    h+='<div class="iq-scn-card" style="border-color:'+cols[i][0]+'"><div class="iq-scn-t">'+esc(s.outcome||['Stronger than forecast','In line','Weaker than forecast'][i])+'</div><div class="meta" style="margin:0 0 6px">'+colorizeCcy(esc(s.ccyEffect||''))+'</div>'
+      +(C?'<div class="iq-meas"><div class="iq-meas-t">Measured</div>'+colorizeCcy(C[k])+'<div class="meta" style="margin:4px 0 0">'+C[k+'Based']+'</div></div>':'')
+      +'<div class="cl" style="margin:8px 0 2px;font-size:9px">First order</div>'+iqPairList(s.firstOrder)
+      +'<div class="cl" style="margin:10px 0 2px;font-size:9px">Crosses</div>'+iqPairList(s.secondOrder)+'</div>'; });
+  h+='</div>'+(C&&C.bias?'<div class="meta" style="margin:4px 0 0">'+C.bias+'</div>':'')+(C&&C.lead?'<div class="cb" style="margin-top:8px">'+C.lead+'</div>':'')+'</div>';
+  /* 4 · mud map with each pair's record */
+  if(j.mudMap&&j.mudMap.length){
+    h+='<div class="card"><div class="cl">Mud map · direction by outcome'+(sc?' · with each pair\'s track record':'')+'</div><div class="scroller-x"><table class="iq-mud"><thead><tr><th>Pair</th><th>'+esc(sc3[0]?sc3[0].outcome:'Stronger')+'</th><th>'+esc(sc3[1]?sc3[1].outcome:'In line')+'</th><th>'+esc(sc3[2]?sc3[2].outcome:'Weaker')+'</th>'+(sc?'<th>Expected way · avg</th>':'')+'</tr></thead><tbody>';
+    j.mudMap.forEach(function(m){h+='<tr><td>'+colorizeCcy('<b>'+esc(m.pair||'')+'</b>')+'</td><td>'+iqArrowCell(m.stronger)+'</td><td>'+iqArrowCell(m.inline)+'</td><td>'+iqArrowCell(m.weaker)+'</td>'+(sc?'<td>'+iqMudTrack(sc,m.pair)+'</td>':'')+'</tr>';});
+    h+='</tbody></table></div>'+(sc?'<div class="meta" style="margin:6px 0 0">Track record = how often the pair moved 3+ pips the expected way at +15 min over the last '+track.length+' releases (in-line results not scored). Arrows from the AI; the record is measured.</div>':'')+'</div>';
+  }
+  /* 5 · the AI notes */
+  h+='<div class="card"><div class="cl">Why the crosses split</div><div class="cb">'+colorizeCcy(esc(j.divergence||''))+'</div>';
+  if(j.watch&&j.watch.length) h+='<div class="cl" style="margin-top:12px">Watch in the first 15 minutes</div><div class="cb">'+j.watch.map(function(w){return '<div style="padding:3px 0 3px 12px;border-left:2px solid var(--bd2)">'+colorizeCcy(esc(w))+'</div>';}).join('')+'</div>';
+  if(j.caveats&&j.caveats.length) h+='<div class="cl" style="margin-top:12px">Caveats</div><div class="cb">'+j.caveats.map(function(w){return '<div style="padding:3px 0 3px 12px;border-left:2px solid rgba(251,191,36,0.5)">'+colorizeCcy(esc(w))+'</div>';}).join('')+'</div>';
+  h+='<div style="margin-top:12px"><button class="share-btn" onclick="iqToReview()">Review a trade on this →</button></div>';
+  h+='<div class="meta" style="margin-top:10px">ForexHub '+FH_BUILD+' · arrows and notes are AI potentials, not predictions; everything marked measured comes from real releases and prices · educational only</div></div>';
+  /* 6 · the evidence */
+  if(hasH) h+=renderIqHist(ev,H.j,H.lv,{evidence:true});
+  return h;
+}
+function iqPaintOutlook(){
+  var L=_iqLast; if(!L||L.type!=='outlook') return;
+  var out=document.getElementById('iq-o-out'); if(!out) return;
+  var hasH=!!(_iqHist&&_iqHist.ev===L.ev), box=document.getElementById('iq-o-hist');
+  if(box&&hasH){ box.innerHTML=''; box.style.display='none'; }
+  out.innerHTML='<div id="iq-o-doc">'+(L.iss&&L.iss.length?'<div class="eb" style="margin-bottom:10px">⚠ ForexHub direction check: '+L.iss.length+' direction'+(L.iss.length>1?'s':'')+' contradict the scenario they sit under ('+esc(L.iss.join('; '))+'). They are marked ⚠ below. The rule: a stronger '+esc(L.ev.ccy)+' lifts pairs where '+esc(L.ev.ccy)+' is the first currency and lowers pairs where it is second.</div>':'')+renderIqDoc(L.ev,L.json,hasH?_iqHist:null,L.today)+'</div>';
+}
+/* repaint whichever holds the history: the open outlook document, or the pre-build card */
+function iqPaintHist(){
+  if(!_iqHist) return;
+  if(_iqLast&&_iqLast.type==='outlook'&&_iqLast.ev===_iqHist.ev&&document.getElementById('iq-o-doc')){ iqPaintOutlook(); return; }
+  var box=document.getElementById('iq-o-hist'); if(box){ box.style.display=''; box.innerHTML=renderIqHist(_iqHist.ev,_iqHist.j,_iqHist.lv); }
+}
+/* IQ card → Trade idea review, carrying the event and the scenario table as text (Outstanding #7) */
+var _tirCtx=null;
+function iqCtxText(){
+  var L=_iqLast; if(!L||L.type!=='outlook') return '';
+  var ev=L.ev, j=L.json, t=[];
+  var fresh=ev.ts?iqFind(ev.ts+'|'+ev.ccy+'|'+ev.name):null, act=(fresh&&fresh.actual)||ev.actual;
+  t.push('IQ EVENT OUTLOOK the trader used: '+ev.ccy+' '+ev.name+(ev.ts?' at '+fhDate(new Date(ev.ts),{weekday:'short',day:'2-digit',month:'short'})+' '+fhClock(ev.ts):'')+(ev.forecast&&ev.forecast!=='—'?', forecast '+ev.forecast:'')+(act?', ACTUAL '+act:', actual not known yet'));
+  (j.scenarios||[]).forEach(function(s){ t.push(s.outcome+' ('+(s.ccyEffect||'')+'): '+(s.firstOrder||[]).concat(s.secondOrder||[]).map(function(p){return p.pair+' '+p.dir;}).join(', ')); });
+  if(j.mudMap&&j.mudMap.length) t.push('Mud map (stronger / in line / weaker): '+j.mudMap.map(function(m){return m.pair+' '+m.stronger+m.inline+m.weaker;}).join('; '));
+  if(_iqHist&&_iqHist.ev===ev){ var tr=(_iqHist.j.track||[]).filter(function(r){return r.actual!=null;}); if(tr.length){ var sc=iqHistScore(tr,_iqHist.j.pairs); t.push('Measured track record (expected way of scored): '+sc.map(function(s){return slashPair(s.pair)+' '+s.e+'/'+s.n;}).join(', ')); } }
+  return t.join('\n');
+}
+function iqToReview(){
+  var L=_iqLast; if(!L||L.type!=='outlook') return;
+  _tirCtx={label:L.ev.ccy+' '+L.ev.name,text:iqCtxText()};
+  var nb=null; document.querySelectorAll('.nb').forEach(function(b){ if((b.getAttribute('onclick')||'').indexOf("'review'")>-1) nb=b; });
+  showS('review',nb); showReviewSub('review-idea',document.querySelector('#review .rsub'));
+  tirPaintCtx();
+  var ta=document.getElementById('ti'); if(ta){ ta.focus(); try{ ta.scrollIntoView({block:'center'}); }catch(e){} }
+}
+
 function iqOutlookPick(){
   var v=document.getElementById('iq-o-ev').value;
   document.getElementById('iq-o-custom').style.display=v==='__custom'?'flex':'none';
   _iqOutlookSel=v&&v!=='__custom'?iqFind(v):null;
   iqChip('iq-o-chip',_iqOutlookSel);
+  if(_iqLast&&_iqLast.type==='outlook'&&_iqLast.ev!==_iqOutlookSel){ var oo=document.getElementById('iq-o-out'); if(oo) oo.innerHTML=''; var osb=document.getElementById('iq-o-share'); if(osb){osb.style.display='none';osb.innerHTML='';} _iqLast=null; }   // v39 — a new pick starts clean
+  var hb=document.getElementById('iq-o-hist'); if(hb) hb.style.display='';
   iqLoadHist(_iqOutlookSel);   // v38 — track record & linked events, no AI
 }
 function iqReviewPick(fromQuick){
@@ -9018,10 +9358,11 @@ async function runIqOutlook(){
   var share=document.getElementById('iq-o-share'); if(share){share.style.display='none';share.innerHTML='';}
   try{
     var when=ev.ts?fhDate(new Date(ev.ts),{weekday:'long',day:'2-digit',month:'long'})+' '+fhClock(ev.ts):'date not fixed';
+    var hasH=!!(_iqHist&&_iqHist.ev===ev);
     var prompt='You are a senior FX strategist explaining a scheduled event to a retail trader before it happens.\n\nEVENT: '+ev.name+'\nCURRENCY: '+ev.ccy+'\nWHEN: '+when+(ev.forecast&&ev.forecast!=='—'?'\nFORECAST: '+ev.forecast:'')+(ev.prev&&ev.prev!=='—'?'\nPREVIOUS: '+ev.prev:'')
-      +'\n\n'+IQ_PAIRS_NOTE+((_iqHist&&_iqHist.ev===ev)?iqHistPrompt():'')
+      +'\n\n'+IQ_PAIRS_NOTE+(hasH?iqHistPrompt()+iqHistScorePrompt():'')
       +'\n\nThink in LAYERS, the way the market actually trades it:\n1. What the event changes for '+ev.ccy+' — expected rates, yields, growth, risk appetite. Say which OUTCOME is good and which is bad for '+ev.ccy+', and why.\n2. FIRST ORDER: the direct '+ev.ccy+' pairs from the watchlist and which way each goes under each outcome.\n3. SECOND ORDER: the crosses that do NOT contain '+ev.ccy+' but move anyway, because the money leaving or entering '+ev.ccy+' is not spread evenly — some currencies receive more of the flow (yield, safe-haven type, carry funding status, commodity link, intervention risk). Name 3-5 such crosses and explain WHY they diverge. Remember that two "safe havens" can move differently (CHF vs JPY: JPY is also a funding currency and carries intervention risk), and that the same pip move on a low-priced pair is a bigger percentage move.\n4. Give a MUD MAP: for 8-12 watchlist pairs, the likely direction under "stronger than forecast", "in line", and "weaker than forecast" — use ▲ up, ▼ down, ▬ little change. For a pure announcement with no forecast, treat the outcomes as "hawkish / bigger", "as expected", "dovish / smaller".\n5. What to watch in the first 15 minutes, and 2-3 caveats (what would make the usual reaction fail — e.g. already priced in, risk-off overriding rates).\n\nBe concise and concrete. Use the word "potentially" where a direction is conditional. Never claim certainty.\n\nReturn ONLY a JSON object with exactly this shape:\n{"event":"…","ccy":"'+ev.ccy+'","whyItMatters":"2-3 sentences","goodFor":"which outcome is bullish for the currency, one sentence","badFor":"which outcome is bearish, one sentence","scenarios":[{"outcome":"Stronger than forecast","ccyEffect":"bullish '+ev.ccy+'","firstOrder":[{"pair":"EUR/USD","dir":"down","why":"…"}],"secondOrder":[{"pair":"CHF/JPY","dir":"up","why":"…"}]},{"outcome":"In line","ccyEffect":"…","firstOrder":[],"secondOrder":[]},{"outcome":"Weaker than forecast","ccyEffect":"…","firstOrder":[],"secondOrder":[]}],"mudMap":[{"pair":"AUD/USD","stronger":"▼","inline":"▬","weaker":"▲"}],"divergence":"3-4 sentences on why the crosses split unevenly for THIS event","watch":["…","…"],"caveats":["…","…"]}\nDirections in firstOrder/secondOrder must be one of up, down, flat.';
-    var key='iq:o:'+(ev.ts||'x')+':'+ev.ccy+':'+ev.name.replace(/[^A-Za-z0-9]+/g,'-').slice(0,60)+((_iqHist&&_iqHist.ev===ev)?':h38':'');
+    var key='iq:o:'+(ev.ts||'x')+':'+ev.ccy+':'+ev.name.replace(/[^A-Za-z0-9]+/g,'-').slice(0,60)+(hasH?':h39':'');
     /* Size discipline: the first version of this prompt let the model write until
        it hit the token ceiling, and a cut-off JSON reply came back as a fragment
        ("unexpected shape"). Keep every list short; retry once, leaner, if the
@@ -9037,9 +9378,10 @@ async function runIqOutlook(){
       if(attempt<2) out.innerHTML='<div class="ld" style="padding:16px"><div class="sp"></div>The first reply was cut off — asking for a tighter version…</div>';
     }
     if(!j||!j.scenarios) throw new Error('The analysis came back incomplete twice — tap Build the outlook to try again in a moment.');
-    var oIss=iqOutlookCheck(ev,j);
-    _iqLast={type:'outlook',ev:ev,json:j};
-    out.innerHTML='<div id="iq-o-doc">'+(oIss.length?'<div class="eb" style="margin-bottom:10px">⚠ ForexHub direction check: '+oIss.length+' direction'+(oIss.length>1?'s':'')+' contradict the scenario they sit under ('+esc(oIss.join('; '))+'). They are marked ⚠ below. The rule: a stronger '+esc(ev.ccy)+' lifts pairs where '+esc(ev.ccy)+' is the first currency and lowers pairs where it is second.</div>':'')+renderIqOutlook(ev,j)+((_iqHist&&_iqHist.ev===ev)?'<div class="iq-h-print">'+renderIqHist(ev,_iqHist.j,_iqHist.lv).replace(/<select[\s\S]*?<\/select>/g,'').replace(/ id="iq-h-doc"/,'')+'</div>':'')+'</div>';
+    var oIss=iqOutlookCheck(ev,j), today=null;
+    try{ today=await iqTodayData(ev,iqTodayPairs(ev,j)); }catch(e){ today=null; }
+    _iqLast={type:'outlook',ev:ev,json:j,iss:oIss,today:today};
+    iqPaintOutlook();
     meta.textContent='Built '+fhClock()+' · cached 12h';
     buildShareBar('iq-o-share','Event outlook — '+ev.name,'#iq-o-doc','iq-outlook');
   }catch(e){ out.innerHTML='<div class="eb">'+friendlyError(e)+'</div>'; }

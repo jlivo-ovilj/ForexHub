@@ -41,7 +41,7 @@
        Cache API which is per-colo) and backs off when Forex Factory rate-limits.
    Bindings required: ANTHROPIC_API_KEY (secret), FH_APP_KEY (secret), FH_KV (KV).  */
 
-const WORKER_VERSION = "12.9.2";   // 5 Dec 2026 — GET /news for FxHub Trader 2.13 News mode (cTrader). 12.9.1:   // 4 Dec 2026 — GET /linked: linked-events history (claims/ADP/JOLTS → NFP, jobs reports, PPI → CPI) with actual vs forecast and measured moves
+const WORKER_VERSION = "12.10";   // 17 Dec 2026 — /api takes up to 4 pictures (body.images) for Trade idea review. 12.9.2: 5 Dec 2026 — GET /news for FxHub Trader 2.13 News mode (cTrader). 12.9.1:   // 4 Dec 2026 — GET /linked: linked-events history (claims/ADP/JOLTS → NFP, jobs reports, PPI → CPI) with actual vs forecast and measured moves
 // prev: "12.7";   // 1 Dec 2026 — /price adds t1h (last-hour move) for the v36 strength meter; same Yahoo calls, no extra cost
 // prev: "12.6";   // 18 Nov 2026 — /price adds t24 (rolling last-24h move) for the top-down scanner; same Yahoo calls, no extra cost
 const SETUPS_CACHE_S = 60;
@@ -1505,8 +1505,16 @@ const WORKER_DEFAULT = {
         const body = await req.json();
         const prompt = typeof body.prompt === "string" ? body.prompt : "test";
         if (prompt.length > BUDGET.maxPromptChars) return J({ error: "Prompt too long." }, 413);
-        if (body.image && String(body.image).length > BUDGET.maxImageBytes) {
+        /* 12.10 (17 Dec 2026) — up to 4 pictures in one call (Trade idea review: chart,
+           second timeframe, calendar, IQ card). body.image (one picture) still works. */
+        const imgs = Array.isArray(body.images)
+          ? body.images.filter(x => x && typeof x.data === "string" && x.data).slice(0, 4).map(x => ({ data: x.data, mimeType: x.mimeType || "image/jpeg" }))
+          : (body.image ? [{ data: String(body.image), mimeType: body.mimeType || "image/png" }] : []);
+        if (imgs.some(x => x.data.length > BUDGET.maxImageBytes)) {
           return J({ error: "That image is too large — please crop or downscale it below about 1MB." }, 413);
+        }
+        if (imgs.reduce((n, x) => n + x.data.length, 0) > BUDGET.maxImageBytes * 3) {
+          return J({ error: "Those pictures are too large together — use fewer or smaller ones." }, 413);
         }
         /* Raised from 3000 (19.8.26): the scanners were being cut off mid-setup at
            the old ceiling, which is what produced the half-rendered "ENTRY TRI"
@@ -1514,7 +1522,7 @@ const WORKER_DEFAULT = {
         const maxTokens = Math.max(300, Math.min(3500, parseInt(body.maxTokens, 10) || 1200));
         const ALLOWED = ["claude-haiku-4-5", "claude-sonnet-4-6", "claude-sonnet-5"];
         const model = ALLOWED.indexOf(body.model) > -1 ? body.model : "claude-haiku-4-5";
-        const useSearch = body.webSearch === true && !body.image;
+        const useSearch = body.webSearch === true && !imgs.length;
         const tools = useSearch ? [{ type: "web_search_20250305", name: "web_search" }] : [];
         const wantJson = body.expectJson === true;
 
@@ -1524,7 +1532,7 @@ const WORKER_DEFAULT = {
            re-bills it. Images are never cached (large, and always one-off). */
         const ck = typeof body.ck === "string" ? body.ck.slice(0, 80).replace(/[^\w:.\-]/g, "") : "";
         let cacheKey = null;
-        if (KV && !body.image && body.noCache !== true) {
+        if (KV && !imgs.length && body.noCache !== true) {
           cacheKey = "ai:" + (ck ? ck + ":" : "") + model + ":" + (useSearch ? "s" : "n") + ":" + (await sha256(prompt));
           try {
             const hit = await KV.get(cacheKey, { type: "json" });
@@ -1562,11 +1570,9 @@ const WORKER_DEFAULT = {
         }
 
         let messageContent;
-        if (body.image) {
-          messageContent = [
-            { type: "image", source: { type: "base64", media_type: body.mimeType || "image/png", data: body.image } },
-            { type: "text", text: prompt || "Analyse this image." }
-          ];
+        if (imgs.length) {
+          messageContent = imgs.map(x => ({ type: "image", source: { type: "base64", media_type: x.mimeType, data: x.data } }))
+            .concat([{ type: "text", text: prompt || "Analyse this image." }]);
         } else {
           messageContent = prompt;
         }
