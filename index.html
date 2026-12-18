@@ -892,6 +892,20 @@ body.light .map-tb.mt-corr.active{background:#6d28d9;border-color:#6d28d9;color:
 .tm-ct.tm-flip b::before{content:"↺ ";font-style:normal}
 .tm-legend{font-family:'DM Mono',monospace;font-size:11.5px;color:var(--mt);line-height:1.5;margin:0 0 8px;padding:8px 10px;border-radius:8px;background:var(--sf);border:1px solid var(--bd)}
 .tm-legend{display:block}.tm-legend b{display:inline;color:var(--flip);font-weight:600}
+/* v40 — Open risk (Plan) */
+.orisk .or-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.orisk .or-h b{font-size:15px}
+.orisk table{width:100%;border-collapse:collapse;font-size:13px}
+.orisk td,.orisk th{padding:5px 8px;border-bottom:1px solid var(--bd,rgba(127,127,127,.2));text-align:left}
+.orisk th{font-weight:600;opacity:.75}
+.orisk .num{text-align:right;font-variant-numeric:tabular-nums}
+.orisk .up{color:#22c55e}.orisk .dn{color:#ef4444}
+.orisk .or-warn{border-left:3px solid #f59e0b;padding:6px 10px;margin:8px 0;background:rgba(245,158,11,.08);font-size:13px}
+.orisk .or-ok{font-size:13px;opacity:.8;margin:6px 0}
+.orisk .or-exp{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.orisk .or-exp span{padding:3px 8px;border-radius:6px;font-size:13px;background:rgba(127,127,127,.12)}
+.orisk input{padding:6px 8px;min-width:260px}
+.orisk a{color:inherit;text-decoration:underline}
 /* planner — Max lots + room at max */
 .pl-mx{display:inline-flex;align-items:center;gap:5px;justify-self:start;padding:3px 10px;border-radius:100px;border:1px solid #22d3ee;color:#22d3ee;background:transparent;font-family:'DM Mono',monospace;font-size:12px;cursor:pointer}
 body.light .pl-mx{border-color:#0e7490;color:#0e7490;font-weight:600}
@@ -1071,6 +1085,7 @@ body.light .sm-sel option,body.light .sm-psel option{background:#ffffff;color:#1
 <!-- ══ NAV ══ -->
 <div class="nav-wrap">
 <div class="nav classic">
+  <button class="nb" onclick="showS('plan',this)">Plan</button>
   <button class="nb active" onclick="showS('analysis',this)">Watchlist</button>
   <button class="nb" onclick="showS('briefing',this)">Briefing</button>
   <button class="nb" onclick="showS('scanner',this)">Scanner</button>
@@ -1764,6 +1779,7 @@ body.light .sm-sel option,body.light .sm-psel option{background:#ffffff;color:#1
     <button class="sb" onclick="loadPlan(true)">↺ Refresh</button>
     <span class="meta" id="plan-meta" style="margin-top:0">Loading the data behind each step…</span>
   </div>
+  <div class="card orisk" id="pl-risk" style="margin-bottom:12px"></div>
   <div class="card" id="pl-theme" style="margin-bottom:12px"></div>
   <div class="pl-steps" id="pl-steps"></div>
   <div class="card" id="pl-stepcard"><div class="ld" style="padding:16px"><div class="sp"></div>Loading strength, trends, technicals, calendar and correlations…</div></div>
@@ -1985,6 +2001,14 @@ body.light .sm-sel option,body.light .sm-psel option{background:#ffffff;color:#1
     <button class="sb" id="syscheck-run" style="margin-top:10px;padding:7px 16px;font-size:12.5px" onclick="runSysCheckNow()">Run check now</button>
   </div>
   <div class="card">
+    <div class="ai"><div class="aq">What's new in v40 (18 Dec 2026) — Open risk on the Plan tab</div><div class="aa">
+      · <b>Plan → Open risk</b> shows the trades you have open right now, sent by FxHub Trader 2.15 on MT5 and cTrader: pair, side, lots, entry and pips from the site's price feed, plus your net lots per currency.<br>
+      · <b>Same-bet warning:</b> when one currency is in two or more trades in the same direction (for example a EUR/AUD sell, a GBP/AUD sell and an AUD/CAD buy are all "AUD up"), the card says so, because if that currency turns they lose together. It also names any shortlist pick that would add to a bet you already hold.<br>
+      · <b>Connecting:</b> paste the open-risk key once on each device (computer, phone). It is kept in that browser only and is never written into the page, because anyone can read a web page's source. "Disconnect this device" removes it.<br>
+      · <b>Cost:</b> one bot per platform reports, every 2 minutes or straight away when a trade opens or closes. The worker only saves when the list changes (or every 30 minutes), and this card refreshes once a minute only while Plan is on screen, so it stays inside the free Cloudflare allowance. No AI is used.<br>
+      · <b>"Last heard … ago"</b> turns red after 10 minutes without a report, which usually means the PC or the bot is off (as on 18 Dec when the laptop slept on battery).<br>
+      · <b>Plan is now in the Classic tab row too</b> (it was only in Flow).
+    </div></div>
     <div class="ai"><div class="aq">What's new in v39 (17 Dec 2026) — the IQ outlook as one document, today so far, multi-picture trade reviews</div><div class="aa">
       · <b>Market IQ → Outlook reads top to bottom as one document</b>, on screen and in print: a <b>verdict line</b> from the measured history (e.g. "Misses stuck, beats faded… Most reliable pairs: AUD/NZD (5 of 6), GBP/AUD (4 of 6)"), the event's case, <b>today so far</b>, then <b>three outcome columns</b> — each holds the measured "Possible outcome… Based on…" box and the AI's first-order pairs and crosses together, so stronger / in line / weaker is said once. "Bias wrong if" sits under them.<br>
       · <b>Mud map with a track record column:</b> next to the arrows, how often each pair moved the expected way on past releases and its average size ("5 of 6 · 27p"), or "no record".<br>
@@ -2584,7 +2608,7 @@ function dismissBanner(){
 /* ══════════════════════════════════════
    HEADER DATE
 ══════════════════════════════════════ */
-var FH_BUILD='v39'; // 17 Dec 2026 — Market IQ Outlook as one document (verdict line, today so far, three merged outcome columns measured + AI, mud map with track record, evidence tables; AI grounded on the track record; prints cleanly — no blank page, nothing cut off, chosen pair printed); Trade idea review up to 4 pictures + pair read from the chart + IQ 'Review a trade on this'; Session Trade Planner remembers balance/pair/lot; currency position by timeframe (W/D/4H/1H ranks + path chart) // 4 Dec 2026 — Market IQ Outlook: Track record & linked events (claims/ADP/JOLTS → NFP cycles, jobs reports, PPI → CPI; per-pair expected/flat/wrong, best pairs, big surprises; 'Possible outcomes could be… Based on…' cards with measured levels + 'bias wrong if'; worker 12.9 /linked) // // 2 Dec 2026 — strength dropdowns: unselected options were white-on-white (option colours set like .str-ctl), Trends timeframe box widened so 'Since 08:00 AEST' fits // 2 Dec 2026 — Pair check in its own highlighted box with a bigger picker (pulses until a pair is chosen); pairs in Who's really moving / Widest gap pick the pair; strength lines get their own pair picker // 2 Dec 2026 — strength GRID (every timeframe, tap a heading to rank, Read column), Trends strip on one line + timeframe dropdown + tap to filter, Pair check (gap = pair move), Strength lines chart with Play over 24h (worker 12.8 ?series=1), Plan 'from' tags open the tab + Back to Plan, Indices trend line 1W/1M/3M/1Y (worker 12.8 year of sparks, KV strength:v2), Technicals ✓ strength / ⚠ clash + '⚡ Pullbacks with strength', route 'Strength → pullbacks' // 1 Dec 2026 — 30.11.26 AMENDMENTS + 30 Nov chat: Ask IQ Review starts from currency + time (calendar auto-match within 30 min incl. low impact, >24h-old warning, plain verdict line, 'latest' capped at +4h); currency strength meter (1h/4h/since rollover/week, breadth 'up vs N of 7') on Indices + strip on Trends with "who's really moving" drivers (worker 12.7 t1h); briefing high-impact alert names the currency, time and pairs; currency colour-coding on alerts, shared theme, strength chips, check lines; calculator Session row totals lots + pips // 19 Nov 2026 — key releases (jobs, CPI, GDP, rate decisions, retail sales) the backup calendar feed rates Medium now count as High everywhere, so Plan/IQ no longer say 'no high-impact news' straight after AU jobs; Print/PDF file name is short and Windows-safe again // 18 Nov 2026 — 10 Nov AMENDMENTS: scanner setups carrying the AI's working-out (or a field written twice) are discarded, never shown or fed to the bots; top-down Daily = rolling last 24h (worker 12.6 t24) with 'Since 7am' toggle kept; Watchlist Technicals pattern key (All positive / All negative / Ascending buy / sell) // 16 Nov 2026 — MARKET IQ HAND-OFF FIX: opening IQ from a Low-impact (or any not-listed) calendar event no longer says 'Pick an event first' — the pickers keep their selection when the event list refreshes, and the open 'something not on the calendar' row is trusted // 4 Nov 2026 — Routes moved to its own tab; a slim strip shows only while a route is running // 4 Nov 2026 — PRESENTATION BATCH (Appealing · Ease of use · Results): calendar rows bordered by impact, light-theme buttons/badges/text readable, tree map Currency colours turn pairs round to read from the column (↺ dashed, broker name under), planner Max lots + room-at-max bar vs ATR, Routes bar (presets + build your own, ★ default), Plan 'Start from a currency', Plan trend step explains itself and never drops on an empty feed // 3 Nov 2026 — TRADE IDEA REVIEW SEES TODAY'S EVENTS: calendar look-back 24h (was 1h), measured before/after table for each high-impact event on the pair, 'why did…' questions answered (what happened / why / what it means) instead of graded as a setup, direction checked against measured prices, Open in IQ Event Review button // 27 Oct 2026 — SCANNER GATES REWORKED: stops that are too tight are widened by the checker (beyond the 4H swing, ≥ half ATR) and the target stretched to the next measured level if R:R needs it; 'moving against it now' (0.4× ATR) and 'too extended' are amber warnings held back from All-to-trade instead of rejections; AI given each pair's exact stop / room / 4H-swing numbers; intro text no longer read as a 'no pair' setup // 22 Oct 2026 — SCANNER QUALITY GATES: stop ≥ half ATR and beyond the 4H swing, no entries within half an ATR of the week high/low, yen intervention zone holds JPY-sell trades, shared-theme tag, held-back setups named per pair // 15 Oct 2026 — TRUST BATCH C+D: calendar source labelled everywhere + feed-only loads, sentiment checked against measured strength (6h), weekly events from the calendar feed, Indices 'today' from the 7am rollover, correlation drops incomplete days, no hard-coded pip rates, gap filled?, Outlook direction check, trade reviews grounded + figures verified // 15 Oct 2026 — TRUST BATCH A+B: measured levels (/levels) behind every AI level, level + setup checks vs live price/ATR, no forced setups, feed send-time re-check + per-setup age, Plan 'not checked' instead of pass, honest 'Do they agree?' labels, generation stamps // 15 Oct 2026 — measured-moves table: latest shows hours after the release, clean prices, range never negative (worker 12.2) // 15 Oct 2026 — IQ Event review anchored to MEASURED price moves (worker /move), verdict check + auto-redo, Sonnet for screenshot reviews // Columns colour switch Chart/Currency // column tiles coloured like the chart // pair filters on their own line under the timeframes // 13 Oct 2026 — Amendments 20: system check light, indices 'Do they agree?', tree map currency filters + columns, closed-market gap wording // Plan: shortlist ranked by gap + money line + Print/Save; policy test 17 Sep // Plan news-risk looks back as well as forward, flag-not-drop option, honest card + IQ question, empty AI replies not saved // IQ picker shows impact + currency colour; briefing news rows: impact border + IQ button // Plan chips show the state after each step, not the final result // 16 Sep 2026 — ForexFlow: Classic / Flow navigation toggle, grouped tabs with colour families, Plan tab // 16 Sep 2026 — calendar six-day grid, correlation Ask IQ, labels, paste hint, mud-map link // 16 Sep 2026 — amendments 14.9.26: Ask IQ on the research tabs, print/save everywhere, calendar collapse + grid, paste screenshots // bump on every delivered change — shown in the header so it's always obvious which version is loaded
+var FH_BUILD='v40'; // 18 Dec 2026 — Plan → Open risk: open trades from FxHub Trader 2.15 (worker 12.11 /positions, own key kept in the browser), net lots per currency, same-bet warning incl. shortlist picks; Plan added to the Classic tab row // 17 Dec 2026 — Market IQ Outlook as one document (verdict line, today so far, three merged outcome columns measured + AI, mud map with track record, evidence tables; AI grounded on the track record; prints cleanly — no blank page, nothing cut off, chosen pair printed); Trade idea review up to 4 pictures + pair read from the chart + IQ 'Review a trade on this'; Session Trade Planner remembers balance/pair/lot; currency position by timeframe (W/D/4H/1H ranks + path chart) // 4 Dec 2026 — Market IQ Outlook: Track record & linked events (claims/ADP/JOLTS → NFP cycles, jobs reports, PPI → CPI; per-pair expected/flat/wrong, best pairs, big surprises; 'Possible outcomes could be… Based on…' cards with measured levels + 'bias wrong if'; worker 12.9 /linked) // // 2 Dec 2026 — strength dropdowns: unselected options were white-on-white (option colours set like .str-ctl), Trends timeframe box widened so 'Since 08:00 AEST' fits // 2 Dec 2026 — Pair check in its own highlighted box with a bigger picker (pulses until a pair is chosen); pairs in Who's really moving / Widest gap pick the pair; strength lines get their own pair picker // 2 Dec 2026 — strength GRID (every timeframe, tap a heading to rank, Read column), Trends strip on one line + timeframe dropdown + tap to filter, Pair check (gap = pair move), Strength lines chart with Play over 24h (worker 12.8 ?series=1), Plan 'from' tags open the tab + Back to Plan, Indices trend line 1W/1M/3M/1Y (worker 12.8 year of sparks, KV strength:v2), Technicals ✓ strength / ⚠ clash + '⚡ Pullbacks with strength', route 'Strength → pullbacks' // 1 Dec 2026 — 30.11.26 AMENDMENTS + 30 Nov chat: Ask IQ Review starts from currency + time (calendar auto-match within 30 min incl. low impact, >24h-old warning, plain verdict line, 'latest' capped at +4h); currency strength meter (1h/4h/since rollover/week, breadth 'up vs N of 7') on Indices + strip on Trends with "who's really moving" drivers (worker 12.7 t1h); briefing high-impact alert names the currency, time and pairs; currency colour-coding on alerts, shared theme, strength chips, check lines; calculator Session row totals lots + pips // 19 Nov 2026 — key releases (jobs, CPI, GDP, rate decisions, retail sales) the backup calendar feed rates Medium now count as High everywhere, so Plan/IQ no longer say 'no high-impact news' straight after AU jobs; Print/PDF file name is short and Windows-safe again // 18 Nov 2026 — 10 Nov AMENDMENTS: scanner setups carrying the AI's working-out (or a field written twice) are discarded, never shown or fed to the bots; top-down Daily = rolling last 24h (worker 12.6 t24) with 'Since 7am' toggle kept; Watchlist Technicals pattern key (All positive / All negative / Ascending buy / sell) // 16 Nov 2026 — MARKET IQ HAND-OFF FIX: opening IQ from a Low-impact (or any not-listed) calendar event no longer says 'Pick an event first' — the pickers keep their selection when the event list refreshes, and the open 'something not on the calendar' row is trusted // 4 Nov 2026 — Routes moved to its own tab; a slim strip shows only while a route is running // 4 Nov 2026 — PRESENTATION BATCH (Appealing · Ease of use · Results): calendar rows bordered by impact, light-theme buttons/badges/text readable, tree map Currency colours turn pairs round to read from the column (↺ dashed, broker name under), planner Max lots + room-at-max bar vs ATR, Routes bar (presets + build your own, ★ default), Plan 'Start from a currency', Plan trend step explains itself and never drops on an empty feed // 3 Nov 2026 — TRADE IDEA REVIEW SEES TODAY'S EVENTS: calendar look-back 24h (was 1h), measured before/after table for each high-impact event on the pair, 'why did…' questions answered (what happened / why / what it means) instead of graded as a setup, direction checked against measured prices, Open in IQ Event Review button // 27 Oct 2026 — SCANNER GATES REWORKED: stops that are too tight are widened by the checker (beyond the 4H swing, ≥ half ATR) and the target stretched to the next measured level if R:R needs it; 'moving against it now' (0.4× ATR) and 'too extended' are amber warnings held back from All-to-trade instead of rejections; AI given each pair's exact stop / room / 4H-swing numbers; intro text no longer read as a 'no pair' setup // 22 Oct 2026 — SCANNER QUALITY GATES: stop ≥ half ATR and beyond the 4H swing, no entries within half an ATR of the week high/low, yen intervention zone holds JPY-sell trades, shared-theme tag, held-back setups named per pair // 15 Oct 2026 — TRUST BATCH C+D: calendar source labelled everywhere + feed-only loads, sentiment checked against measured strength (6h), weekly events from the calendar feed, Indices 'today' from the 7am rollover, correlation drops incomplete days, no hard-coded pip rates, gap filled?, Outlook direction check, trade reviews grounded + figures verified // 15 Oct 2026 — TRUST BATCH A+B: measured levels (/levels) behind every AI level, level + setup checks vs live price/ATR, no forced setups, feed send-time re-check + per-setup age, Plan 'not checked' instead of pass, honest 'Do they agree?' labels, generation stamps // 15 Oct 2026 — measured-moves table: latest shows hours after the release, clean prices, range never negative (worker 12.2) // 15 Oct 2026 — IQ Event review anchored to MEASURED price moves (worker /move), verdict check + auto-redo, Sonnet for screenshot reviews // Columns colour switch Chart/Currency // column tiles coloured like the chart // pair filters on their own line under the timeframes // 13 Oct 2026 — Amendments 20: system check light, indices 'Do they agree?', tree map currency filters + columns, closed-market gap wording // Plan: shortlist ranked by gap + money line + Print/Save; policy test 17 Sep // Plan news-risk looks back as well as forward, flag-not-drop option, honest card + IQ question, empty AI replies not saved // IQ picker shows impact + currency colour; briefing news rows: impact border + IQ button // Plan chips show the state after each step, not the final result // 16 Sep 2026 — ForexFlow: Classic / Flow navigation toggle, grouped tabs with colour families, Plan tab // 16 Sep 2026 — calendar six-day grid, correlation Ask IQ, labels, paste hint, mud-map link // 16 Sep 2026 — amendments 14.9.26: Ask IQ on the research tabs, print/save everywhere, calendar collapse + grid, paste screenshots // bump on every delivered change — shown in the header so it's always obvious which version is loaded
 /* Stale-tab killer: every so often, check whether a newer build has been deployed.
    If so, show a can't-miss banner telling the user to reload — long-open tabs silently
    running old code caused repeated "the fix didn't work" confusion. */
@@ -2641,7 +2665,7 @@ function showS(id,btn){
   if(id==='indices'){ loadStrength(false); smLoad(false); }
   if(id==='scanner'){ initStrCtl(); paintFeedButtons(); }   // v16 filter control + v17 feed state
   if(id==='iq') initIq();
-  if(id==='plan') loadPlan(false);
+  if(id==='plan'){ loadPlan(false); orStart(); }
   flowSync();
   if(id==='calculator'&&(!calcLoaded||sectionStale('calculator',REFRESH_AFTER))) loadCalculator();
 }
@@ -9699,6 +9723,80 @@ function initIq(){ updateIqCount(); iqFillPickers(); }
    the trader sets once; they live in localStorage fh_plan_rules. */
 var PLAN_DEF={closed:true,single:true,singlePct:0.4,gap:true,gapPct:0.6,mixed:true,strongOnly:false,techAgree:true,dropNeutral:true,atr:false,atrPips:60,active:false,actMin:0.8,news:true,newsHrs:12,newsMed:false,newsBack:true,newsBackHrs:2,newsFlag:false,corr:true,lot:0.05,corrPct:75};
 var _planBrief={},_planBriefAt=0;
+/* ══ v40 — OPEN RISK (Plan) ════════════════════════════════════════════════
+   FxHub Trader 2.15 (MT5 + cTrader) reports the account's open trades to the
+   worker (/positions, worker 12.11). This card shows them grouped by currency
+   and warns when the same currency is stacked in one direction - the EUR/AUD
+   sell + GBP/AUD sell + AUD/CAD buy case of 18 Dec. The key is NOT in this page
+   (anyone can read page source); it is pasted once per device and kept in this
+   browser. Refreshes once a minute, only while Plan is on screen. */
+var POS_URL=WU.replace(/\/api$/,'/positions'),_orTimer=null,_orData=null,_orErr='';
+function orKey(){ return LS.get('fh_poskey')||''; }
+function orSaveKey(){ var e=document.getElementById('or-key'); var k=(e&&e.value||'').trim(); if(!/^[0-9a-f]{16,64}$/i.test(k)){ _orErr='That doesn\'t look like the key (letters a-f and numbers only).'; orRender(); return; } LS.set('fh_poskey',k); _orErr=''; orLoad(true); }
+function orForget(){ LS.del('fh_poskey'); _orData=null; orRender(); }
+function orPip(p){ return /JPY$/.test(p)?0.01:0.0001; }
+function orAgo(iso){ var m=Math.round((Date.now()-Date.parse(iso))/60000); if(!isFinite(m)) return '?'; return m<1?'just now':m<60?m+' min ago':Math.round(m/60)+' h ago'; }
+async function orLoad(force){
+  var k=orKey(); if(!k){ orRender(); return; }
+  try{
+    var r=await fetch(POS_URL+'?_='+Date.now(),{headers:{'X-FH-Pos':k},cache:'no-store'});
+    var d=await r.json();
+    if(r.status===401){ _orErr='The saved key was refused. Paste the key again.'; LS.del('fh_poskey'); _orData=null; }
+    else if(!r.ok){ _orErr=(d&&d.error)||('HTTP '+r.status); }
+    else { _orErr=''; _orData=d; }
+  }catch(e){ _orErr='Could not reach the worker ('+e.message+').'; }
+  if(_orData){
+    var pairs={}; Object.keys(_orData.platforms||{}).forEach(function(pl){ (_orData.platforms[pl].trades||[]).forEach(function(t){pairs[t.pair]=1;}); });
+    var list=Object.keys(pairs); if(list.length){ try{ _orData._q=await liveQuotes(list,{allowStale:true}); }catch(e){} }
+  }
+  orRender();
+}
+function orTick(){ var el=document.getElementById('plan'); if(el&&el.classList.contains('active')&&document.visibilityState==='visible') orLoad(false); }
+function orStart(){ if(!_orTimer) _orTimer=setInterval(orTick,60000); orLoad(false); }
+function orRender(){
+  var box=document.getElementById('pl-risk'); if(!box) return;
+  var k=orKey();
+  if(!k){
+    box.innerHTML='<div class="or-h"><b>Open risk</b><span class="meta" style="margin-top:0">your open trades from FxHub Trader, grouped by currency</span></div>'+
+      '<div class="or-ok">Paste the open-risk key once on this device to connect your bots. It is kept in this browser only, never in the page.</div>'+
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input id="or-key" type="password" autocomplete="off" placeholder="Open-risk key"><button class="sb" onclick="orSaveKey()">Connect</button></div>'+
+      (_orErr?'<div class="or-warn">'+esc(_orErr)+'</div>':'');
+    return;
+  }
+  var d=_orData, html='<div class="or-h"><b>Open risk</b>';
+  if(!d){ box.innerHTML=html+'<span class="meta" style="margin-top:0">'+(_orErr?esc(_orErr):'Loading your open trades…')+'</span></div>'; return; }
+  var plats=d.platforms||{}, names={mt5:'MT5',ctrader:'cTrader'}, rows=[], src=[];
+  Object.keys(plats).forEach(function(pl){
+    var P=plats[pl], mins=(Date.now()-Date.parse(P.seen))/60000;
+    src.push(names[pl]+' '+(mins>10?'<span class="dn">last heard '+orAgo(P.seen)+' — bot or PC may be off</span>':'updated '+orAgo(P.seen)));
+    (P.trades||[]).forEach(function(t){ rows.push(Object.assign({plat:names[pl],stale:mins>10},t)); });
+  });
+  html+='<span class="meta" style="margin-top:0">'+(src.length?src.join(' · '):'no bot has reported yet')+'</span>'+
+        '<span style="flex:1"></span><button class="sb" onclick="orLoad(true)">↺</button></div>';
+  if(_orErr) html+='<div class="or-warn">'+esc(_orErr)+'</div>';
+  if(!rows.length){ box.innerHTML=html+'<div class="or-ok">No open trades.</div>'; return; }
+  /* exposure: a BUY of EURAUD = EUR up + AUD down, a SELL = the reverse */
+  var ex={};
+  rows.forEach(function(t){
+    var a=t.pair.slice(0,3), b=t.pair.slice(3), s=t.dir==='BUY'?1:-1;
+    [[a,s],[b,-s]].forEach(function(x){ var c=x[0]; ex[c]=ex[c]||{up:[],dn:[],lots:0}; var L=(x[1]>0?ex[c].up:ex[c].dn), tag=t.pair+' '+t.dir.toLowerCase(); if(L.indexOf(tag)<0) L.push(tag); ex[c].lots+=x[1]*(t.lots||0); });
+  });
+  var warns=[];
+  Object.keys(ex).forEach(function(c){ var e=ex[c]; if(e.up.length>=2) warns.push('<b>'+c+' up</b> in '+e.up.length+' pairs ('+e.up.join(', ')+')'); if(e.dn.length>=2) warns.push('<b>'+c+' down</b> in '+e.dn.length+' pairs ('+e.dn.join(', ')+')'); });
+  if(warns.length) html+='<div class="or-warn">Same bet more than once: '+warns.join('; ')+'. If that currency turns, these lose together.</div>';
+  else html+='<div class="or-ok">No currency is stacked in the same direction.</div>';
+  /* the shortlist below: picks that would repeat a bet already open */
+  try{ if(_planRes&&_planRes.alive){ var rep=[]; _planRes.alive.forEach(function(p){ var dr=_planRes.dir[p]; if(!dr) return; var s=/buy|long/i.test(dr)?1:-1, a=p.slice(0,3), b=p.slice(3);
+      if((ex[a]&&(s>0?ex[a].up:ex[a].dn).length)||(ex[b]&&(s>0?ex[b].dn:ex[b].up).length)) rep.push(p.slice(0,3)+'/'+p.slice(3)); });
+    if(rep.length) html+='<div class="or-warn">Shortlist picks that add to a bet you already hold: '+rep.join(', ')+'.</div>'; } }catch(e){}
+  html+='<div class="or-exp">'+Object.keys(ex).sort(function(x,y){return Math.abs(ex[y].lots)-Math.abs(ex[x].lots);}).map(function(c){var l=ex[c].lots;return '<span>'+c+' <b class="'+(l>0?'up':l<0?'dn':'')+'">'+(l>0?'+':'')+l.toFixed(2)+'</b> lots</span>';}).join('')+'</div>';
+  var q=d._q||{};
+  html+='<table><tr><th>Pair</th><th>Side</th><th class="num">Lots</th><th class="num">Entry</th><th class="num">Now (pips)</th><th>Type</th><th>Platform</th></tr>'+
+    rows.map(function(t){ var px=q[t.pair]&&q[t.pair].p, pips=(px!=null&&t.entry!=null)?((t.dir==='BUY'?px-t.entry:t.entry-px)/orPip(t.pair)):null;
+      return '<tr><td>'+t.pair.slice(0,3)+'/'+t.pair.slice(3)+'</td><td class="'+(t.dir==='BUY'?'up':'dn')+'">'+t.dir.toLowerCase()+'</td><td class="num">'+(t.lots!=null?t.lots.toFixed(2):'')+'</td><td class="num">'+(t.entry!=null?t.entry:'')+'</td><td class="num '+(pips==null?'':pips>=0?'up':'dn')+'">'+(pips==null?'—':(pips>=0?'+':'')+pips.toFixed(1))+'</td><td>'+({line:'drawn line',scanner:'scanner',other:'manual/other'}[t.src]||t.src)+'</td><td>'+t.plat+(t.stale?' <span class="dn">(old)</span>':'')+'</td></tr>'; }).join('')+'</table>'+
+    '<div class="meta" style="margin-top:6px">Pips use the site\'s price feed, so they can differ from your platform by a pip or so. <a href="#" onclick="orForget();return false">Disconnect this device</a></div>';
+  box.innerHTML=html;
+}
 var _planRules=null,_planOpen=1,_planRes=null,_planLoading=false,_planAt=0;
 function planRules(){ if(_planRules) return _planRules; var r={}; try{ r=JSON.parse(LS.get('fh_plan_rules')||'{}')||{}; }catch(e){} _planRules=Object.assign({},PLAN_DEF,r); return _planRules; }
 function savePlanRules(){ LS.set('fh_plan_rules',JSON.stringify(_planRules)); }
@@ -9891,7 +9989,7 @@ function planRuleChange(){
   savePlanRules(); renderPlan();
 }
 function planOpen(i){ _planOpen=i; renderPlan(); }
-function renderPlan(){
+function renderPlan(){ try{ orRender(); }catch(e){}
   var r=runPlan(),R=planRules();
   try{ planThemeRender(); }catch(e){}
   var st=document.getElementById('pl-steps'); if(!st) return;

@@ -39,9 +39,9 @@
        across every device and browser instead of once per localStorage.
      • The calendar keeps its last-known-good copy in KV (global, unlike the edge
        Cache API which is per-colo) and backs off when Forex Factory rate-limits.
-   Bindings required: ANTHROPIC_API_KEY (secret), FH_APP_KEY (secret), FH_KV (KV).  */
+   Bindings required: ANTHROPIC_API_KEY (secret), FH_APP_KEY (secret), FH_KV (KV). 12.11 adds FH_POS_KEY (secret) for /positions.  */
 
-const WORKER_VERSION = "12.10";   // 17 Dec 2026 — /api takes up to 4 pictures (body.images) for Trade idea review. 12.9.2: 5 Dec 2026 — GET /news for FxHub Trader 2.13 News mode (cTrader). 12.9.1:   // 4 Dec 2026 — GET /linked: linked-events history (claims/ADP/JOLTS → NFP, jobs reports, PPI → CPI) with actual vs forecast and measured moves
+const WORKER_VERSION = "12.11";   // 18 Dec 2026 — /positions: open trades reported by FxHub Trader 2.15 (MT5 + cTrader) for the site's Open risk panel; own secret FH_POS_KEY. 12.10: 17 Dec 2026 — /api takes up to 4 pictures (body.images) for Trade idea review. 12.9.2: 5 Dec 2026 — GET /news for FxHub Trader 2.13 News mode (cTrader). 12.9.1:   // 4 Dec 2026 — GET /linked: linked-events history (claims/ADP/JOLTS → NFP, jobs reports, PPI → CPI) with actual vs forecast and measured moves
 // prev: "12.7";   // 1 Dec 2026 — /price adds t1h (last-hour move) for the v36 strength meter; same Yahoo calls, no extra cost
 // prev: "12.6";   // 18 Nov 2026 — /price adds t24 (rolling last-24h move) for the top-down scanner; same Yahoo calls, no extra cost
 const SETUPS_CACHE_S = 60;
@@ -690,7 +690,7 @@ const WORKER_DEFAULT = {
     const cors = {
       "Access-Control-Allow-Origin": originOk ? origin : "*",
       "Access-Control-Allow-Methods": "POST,GET,OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type,X-FH-App",
+      "Access-Control-Allow-Headers": "Content-Type,X-FH-App,X-FH-Pos",
       "Access-Control-Max-Age": "86400",
       "Vary": "Origin"
     };
@@ -1377,6 +1377,62 @@ const WORKER_DEFAULT = {
        this way (no drawing API), which is why the site also offers copy-as-text.
        The read side takes the app key as a query parameter because a terminal
        cannot send custom headers or an Origin. */
+    /* ── Open trades: POST /positions?k=<FH_POS_KEY> (bots) · GET /positions (site, X-FH-Pos header) ──
+       12.11 (18 Dec 2026). One FxHub Trader instance per platform reports the
+       account's open trades (pair, side, lots, entry, profit, line/scanner). Only
+       trades — no account number, balance or login. Its own secret, FH_POS_KEY, is
+       NOT the app key (that one is visible in the page source); the site keeps it
+       in the browser, entered once per device.
+       Cost: bots post every 2 min or on change. KV is written only when the trade
+       list changes or every 30 min; "last heard" goes to the free edge cache, so a
+       busy day stays well inside the free KV write allowance. */
+    if (url.pathname === "/positions") {
+      try {
+        if (!env.FH_POS_KEY) return J({ error: "Open-trade reporting is not configured (missing FH_POS_KEY)." }, 503);
+        const pk = req.headers.get("X-FH-Pos") || url.searchParams.get("k") || "";
+        if (pk !== env.FH_POS_KEY) return J({ error: "Not authorised." }, 401);
+        if (origin && !originOk) return J({ error: "Origin not allowed." }, 403);
+        if (!KV) return J({ error: "No KV binding." }, 503);
+        const PLATS = ["mt5", "ctrader"];
+        const seenKey = function (p) { return new Request(url.origin + "/positions-seen/" + p, { method: "GET" }); };
+        if (req.method === "POST") {
+          const raw = (await req.text()).slice(0, 12000);
+          let body; try { body = JSON.parse(raw); } catch (e) { return J({ error: "Body is not JSON." }, 400); }
+          const plat = PLATS.indexOf(String(body.platform || "").toLowerCase()) > -1 ? String(body.platform).toLowerCase() : "";
+          if (!plat) return J({ error: "platform must be mt5 or ctrader." }, 400);
+          const n = function (v) { const x = parseFloat(v); return isFinite(x) ? x : null; };
+          const trades = (Array.isArray(body.trades) ? body.trades : []).slice(0, 60).map(function (t) {
+            return { pair: String(t.pair || "").replace(/[^A-Za-z]/g, "").toUpperCase().slice(0, 6),
+              dir: /BUY|LONG/i.test(String(t.dir || "")) ? "BUY" : "SELL", lots: n(t.lots), entry: n(t.entry), pl: n(t.pl),
+              src: /sync|scan/i.test(String(t.src || "")) ? "scanner" : (/line/i.test(String(t.src || "")) ? "line" : "other"),
+              opened: String(t.opened || "").slice(0, 25) };
+          }).filter(function (t) { return /^[A-Z]{6}$/.test(t.pair) && t.lots != null; });
+          const now = new Date().toISOString();
+          const fp = trades.map(function (t) { return t.pair + t.dir + t.lots + "@" + t.entry; }).sort().join("|");
+          let prev = null; try { prev = JSON.parse((await KV.get("pos:" + plat)) || "null"); } catch (e) { prev = null; }
+          const stale = !prev || (Date.now() - Date.parse(prev.ts || 0)) > 30 * 60000;
+          let written = false;
+          if (!prev || prev.fp !== fp || stale) {
+            await KV.put("pos:" + plat, JSON.stringify({ ts: now, fp: fp, ccy: String(body.ccy || "").slice(0, 3), ver: String(body.ver || "").slice(0, 12), trades: trades }), { expirationTtl: 7 * 86400 });
+            written = true;
+          }
+          try { await caches.default.put(seenKey(plat), new Response(now, { headers: { "Cache-Control": "public, max-age=86400" } })); } catch (e) { }
+          return J({ ok: true, platform: plat, trades: trades.length, written: written, ts: now });
+        }
+        if (req.method === "GET") {
+          const out = {};
+          for (const p of PLATS) {
+            let rec = null; try { rec = JSON.parse((await KV.get("pos:" + p)) || "null"); } catch (e) { rec = null; }
+            if (!rec) continue;
+            let seen = rec.ts;
+            try { const h = await caches.default.match(seenKey(p)); if (h) { const t = await h.text(); if (Date.parse(t) > Date.parse(seen)) seen = t; } } catch (e) { }
+            out[p] = { seen: seen, changed: rec.ts, ccy: rec.ccy, ver: rec.ver, trades: rec.trades };
+          }
+          return J({ ok: true, ts: new Date().toISOString(), platforms: out, version: WORKER_VERSION });
+        }
+        return J({ error: "Use GET or POST." }, 405);
+      } catch (e) { return J({ error: e.message }, 500); }
+    }
     if (url.pathname === "/setups" && req.method === "POST") {
       try {
         if (!env.FH_APP_KEY) return J({ error: "Proxy is not configured (missing app key)." }, 503);
